@@ -77,3 +77,6 @@ https://liudon-github-io.pages.dev/*
 
 /*.json
   ! Link
+
+/*.txt
+  ! Link
