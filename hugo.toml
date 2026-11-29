@@ -68,6 +68,7 @@ defaultContentLanguage = "zh-cn"
 
   showFullTextinJSONFeed = false
   search_index = "search.json"
+  speculation_rules_exclude = ["/time/*", "/analytics/*"]
 
   language_switcher = "article"
 

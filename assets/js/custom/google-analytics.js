@@ -17,10 +17,11 @@
     searchKeys: ["q", "s", "search", "query", "keyword"]
   };
 
-  const debug = false;
-  const pageId = Math.floor(Math.random() * 1000000000) + 1;
-  const pageStartTime = Date.now();
-  let lastEventTime = pageStartTime;
+  function init() {
+    const debug = false;
+    const pageId = Math.floor(Math.random() * 1000000000) + 1;
+    const pageStartTime = Date.now();
+    let lastEventTime = pageStartTime;
   let enScroll = false;
   let enFdl = false;
   let enEngagement = false;
@@ -182,7 +183,11 @@
     }
   }
 
-  sendEvent();
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(function () { sendEvent(); }, { timeout: 2000 });
+  } else {
+    window.setTimeout(function () { sendEvent(); }, 0);
+  }
 
   function getScrollPercentage() {
     const scrollable = (docEl.scrollHeight || docBody.scrollHeight) - docEl.clientHeight;
@@ -239,11 +244,18 @@
     }
   }, true);
 
-  doc.addEventListener("visibilitychange", function () {
-    if (doc.visibilityState === "hidden") {
-      enEngagement = true;
-      sendEvent();
-      enEngagement = false;
-    }
-  });
+    doc.addEventListener("visibilitychange", function () {
+      if (doc.visibilityState === "hidden") {
+        enEngagement = true;
+        sendEvent();
+        enEngagement = false;
+      }
+    });
+  }
+
+  if (document.prerendering) {
+    document.addEventListener("prerenderingchange", init, { once: true });
+  } else {
+    init();
+  }
 })();
