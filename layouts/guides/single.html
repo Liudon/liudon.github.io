@@ -20,7 +20,7 @@
 
       <nav class="terminal-toc guide-tree" aria-label="{{ .Title }} 阅读路径">
         <div class="terminal-toc-header"><span class="terminal-prompt">$</span> tree .</div>
-        <div class="guide-tree__listing">
+        <div class="guide-tree__listing" data-viewport-prefetch>
           <div class="guide-tree__line">.</div>
           {{- $guide := . -}}
           {{- $nodes := .Params.tree | default (slice) -}}
