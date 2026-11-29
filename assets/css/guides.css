@@ -40,10 +40,16 @@ html {
   transition: color 0.15s ease, text-shadow 0.15s ease;
 }
 
-.guide-tree a:hover,
 .guide-tree a:focus-visible {
   color: var(--term-phosphor-bright);
   text-shadow: 0 0 8px var(--term-phosphor-glow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guide-tree a:hover {
+    color: var(--term-phosphor-bright);
+    text-shadow: 0 0 8px var(--term-phosphor-glow);
+  }
 }
 
 .guide-missing {
