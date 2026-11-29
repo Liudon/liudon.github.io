@@ -8,48 +8,72 @@
 
 /analytics/*
   Cache-Control: no-store
+  ! Link
+
+/time/*
+  ! Link
 
 https://liudon-github-io.pages.dev/*
   X-Robots-Tag: noindex
 
 /css/*
   Cache-Control: public, max-age=31536000, immutable
+  ! Link
 
 /js/*
   Cache-Control: public, max-age=31536000, immutable
+  ! Link
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+  ! Link
 
 /favicon*
   Cache-Control: public, max-age=604800
+  ! Link
 
 /*.png
   Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
+  ! Link
 
 /*.jpg
   Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
+  ! Link
 
 /*.jpeg
   Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
+  ! Link
 
 /*.webp
   Cache-Control: public, max-age=31536000, immutable
+  ! Link
 
 /*.avif
   Cache-Control: public, max-age=31536000, immutable
+  ! Link
 
 /*.gif
   Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
+  ! Link
 
 /*.svg
   Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
+  ! Link
 
 /*.ico
   Cache-Control: public, max-age=604800
+  ! Link
 
 /*.mp4
   Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
+  ! Link
 
 /*.wav
   Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
+  ! Link
+
+/*.xml
+  ! Link
+
+/*.json
+  ! Link

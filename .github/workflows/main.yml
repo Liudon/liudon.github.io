@@ -300,6 +300,32 @@ jobs:
           ls -l ./
           hugo --gc --minify --cleanDestinationDir
 
+          python3 - <<'PY'
+          from pathlib import Path
+
+          pub = Path("public")
+          headers_path = pub / "_headers"
+          css_files = sorted((pub / "css").glob("site.min.*.css"))
+          js_files = sorted((pub / "js").glob("site.min.*.js"))
+          if len(css_files) != 1 or len(js_files) != 1:
+              raise SystemExit(f"Expected 1 site CSS and 1 site JS, got {css_files=} {js_files=}")
+
+          css_url = f"/css/{css_files[0].name}"
+          js_url = f"/js/{js_files[0].name}"
+          preload_lines = (
+              f"  Link: <{css_url}>; rel=preload; as=style; crossorigin=anonymous\n"
+              f"  Link: <{js_url}>; rel=preload; as=script; crossorigin=anonymous\n"
+          )
+
+          content = headers_path.read_text(encoding="utf-8")
+          marker = "/*\n"
+          if not content.startswith(marker):
+              raise SystemExit("Unexpected public/_headers format: missing leading /* block")
+
+          headers_path.write_text(marker + preload_lines + content[len(marker):], encoding="utf-8")
+          print(f"Injected Early Hints Link headers for {css_url} and {js_url}")
+          PY
+
       # ------------------------------------------------------
       # Production deploy
       #
