@@ -7,6 +7,7 @@
   Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
 
 /analytics/*
+  ! Cache-Control
   Cache-Control: no-store
   ! Link
 
@@ -16,60 +17,69 @@
 https://liudon-github-io.pages.dev/*
   X-Robots-Tag: noindex
 
+/*.png
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.jpg
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.jpeg
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.gif
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.ico
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.mp4
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.wav
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
 /css/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
   ! Link
 
 /js/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
   ! Link
 
 /assets/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
   ! Link
 
-/favicon*
-  Cache-Control: public, max-age=604800
-  ! Link
-
-/*.png
-  Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
-  ! Link
-
-/*.jpg
-  Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
-  ! Link
-
-/*.jpeg
-  Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
-  ! Link
-
 /*.webp
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
   ! Link
 
 /*.avif
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-  ! Link
-
-/*.gif
-  Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
-  ! Link
-
-/*.svg
-  Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
-  ! Link
-
-/*.ico
-  Cache-Control: public, max-age=604800
-  ! Link
-
-/*.mp4
-  Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
-  ! Link
-
-/*.wav
-  Cache-Control: public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800
   ! Link
 
 /*.xml
