@@ -102,7 +102,7 @@
   color: var(--term-text-dim);
 }
 
-.terminal-comments .twikoo .tk-button:not(.tk-button--primary):not(.tk-button--text):not(.is-disabled):is(:hover, :focus, :active) {
+.terminal-comments .twikoo .tk-button:not(.tk-button--primary):not(.tk-button--text):not(.is-disabled):is(:focus-visible, :active) {
   background-color: var(--term-accent-10);
   border-color: var(--term-phosphor);
   color: var(--term-phosphor);
@@ -116,7 +116,7 @@
   font-weight: 600;
 }
 
-.terminal-comments .twikoo .tk-button--primary:not(.is-disabled):is(:hover, :focus, :active) {
+.terminal-comments .twikoo .tk-button--primary:not(.is-disabled):is(:focus-visible, :active) {
   background-color: var(--term-phosphor-bright);
   border-color: var(--term-phosphor-bright);
   color: var(--term-bg);
@@ -135,7 +135,7 @@
   color: var(--term-phosphor);
 }
 
-.terminal-comments .twikoo .tk-button--text:not(.is-disabled):is(:hover, :focus, :active) {
+.terminal-comments .twikoo .tk-button--text:not(.is-disabled):is(:focus-visible, :active) {
   background-color: transparent;
   border-color: transparent;
   color: var(--term-phosphor-bright);
@@ -147,7 +147,7 @@
   color: var(--term-text-dim);
 }
 
-.terminal-comments .twikoo .tk-submit .tk-preview.tk-button:is(:hover, :focus, :active) {
+.terminal-comments .twikoo .tk-submit .tk-preview.tk-button:is(:focus-visible, :active) {
   background-color: var(--term-accent-10);
   border-color: var(--term-phosphor);
   color: var(--term-phosphor);
@@ -161,6 +161,29 @@
   border-color: var(--term-phosphor-dim);
   color: var(--term-bg);
   opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo .tk-button:not(.tk-button--primary):not(.tk-button--text):not(.is-disabled):hover,
+  .terminal-comments .twikoo .tk-submit .tk-preview.tk-button:hover {
+    background-color: var(--term-accent-10);
+    border-color: var(--term-phosphor);
+    color: var(--term-phosphor);
+    box-shadow: 0 0 10px var(--term-phosphor-glow);
+  }
+
+  .terminal-comments .twikoo .tk-button--primary:not(.is-disabled):hover {
+    background-color: var(--term-phosphor-bright);
+    border-color: var(--term-phosphor-bright);
+    color: var(--term-bg);
+    box-shadow: 0 0 12px var(--term-phosphor-glow);
+  }
+
+  .terminal-comments .twikoo .tk-button--text:not(.is-disabled):hover {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--term-phosphor-bright);
+  }
 }
 
 .terminal-comments .twikoo .tk-button.is-loading .tk-button__spinner {
@@ -224,8 +247,10 @@
   color: var(--term-phosphor);
 }
 
-.terminal-comments .twikoo .tk-nick-link:hover {
-  color: var(--term-phosphor-bright);
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo .tk-nick-link:hover {
+    color: var(--term-phosphor-bright);
+  }
 }
 
 .terminal-comments .twikoo .tk-extras {
@@ -284,9 +309,18 @@
   pointer-events: none;
 }
 
-.terminal-comments .twikoo .tk-comment:hover .tk-actions {
-  visibility: visible;
-  pointer-events: auto;
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo .tk-comment:hover .tk-actions {
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .terminal-comments .twikoo .tk-actions {
+    visibility: visible;
+    pointer-events: auto;
+  }
 }
 
 .terminal-comments .twikoo :is(.tk-sort-item, .tk-action-link, .tk-action-icon, .tk-icon.__comments),
@@ -295,16 +329,23 @@
   transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.terminal-comments .twikoo :is(.tk-sort-item, .tk-action-link, .tk-icon.__comments):hover,
-.terminal-comments .twikoo :is(.tk-sort-item, .tk-action-link):focus,
+.terminal-comments .twikoo :is(.tk-sort-item, .tk-action-link):focus-visible,
 .terminal-comments .twikoo .tk-sort-item.__active,
 .terminal-comments .twikoo :is(.tk-action-link.tk-liked, .tk-action-link.tk-disliked),
-.terminal-comments .twikoo .tk-actions button:is(:hover, :focus-visible, :active) {
+.terminal-comments .twikoo .tk-actions button:is(:focus-visible, :active) {
   color: var(--term-phosphor);
 }
 
-.terminal-comments .twikoo .tk-action-link:is(:hover, :focus-visible, .tk-liked, .tk-disliked) .tk-action-icon {
+.terminal-comments .twikoo .tk-action-link:is(:focus-visible, .tk-liked, .tk-disliked) .tk-action-icon {
   color: var(--term-phosphor);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo :is(.tk-sort-item, .tk-action-link, .tk-icon.__comments):hover,
+  .terminal-comments .twikoo .tk-actions button:hover,
+  .terminal-comments .twikoo .tk-action-link:hover .tk-action-icon {
+    color: var(--term-phosphor);
+  }
 }
 
 .terminal-comments .twikoo .tk-action-link:active .tk-action-icon {
@@ -370,9 +411,11 @@
   color: var(--term-phosphor);
 }
 
-.terminal-comments .twikoo :is(.tk-content, .tk-preview-container) a:hover {
-  border-color: var(--term-phosphor-bright);
-  color: var(--term-phosphor-bright);
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo :is(.tk-content, .tk-preview-container) a:hover {
+    border-color: var(--term-phosphor-bright);
+    color: var(--term-phosphor-bright);
+  }
 }
 
 .terminal-comments .twikoo .tk-content a.tk-ruser {
@@ -498,9 +541,11 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.terminal-comments .twikoo .tk-pagination-pager:not(.__current):hover {
-  background-color: var(--term-accent-10);
-  color: var(--term-phosphor);
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo .tk-pagination-pager:not(.__current):hover {
+    background-color: var(--term-accent-10);
+    color: var(--term-phosphor);
+  }
 }
 
 .terminal-comments .twikoo .tk-pagination-pager.__current {
@@ -530,8 +575,10 @@
   transition: color 0.15s ease;
 }
 
-.terminal-comments .twikoo .tk-footer a:hover {
-  color: var(--term-phosphor);
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo .tk-footer a:hover {
+    color: var(--term-phosphor);
+  }
 }
 
 /* Admin ------------------------------------------------------------------- */
@@ -542,9 +589,14 @@
   z-index: 1;
 }
 
-.terminal-comments .twikoo .tk-admin-close:hover,
 .terminal-comments .twikoo .tk-admin-close:focus-visible {
   color: var(--term-phosphor-bright);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo .tk-admin-close:hover {
+    color: var(--term-phosphor-bright);
+  }
 }
 
 .terminal-comments .twikoo .tk-admin {
@@ -580,7 +632,7 @@
   font-weight: 600;
 }
 
-.terminal-comments .twikoo .tk-password .tk-input-group__append .tk-button:is(:hover, :focus-visible, :active) {
+.terminal-comments .twikoo .tk-password .tk-input-group__append .tk-button:is(:focus-visible, :active) {
   background-color: var(--term-phosphor-bright);
   border-color: var(--term-phosphor-bright);
   color: var(--term-bg);
@@ -591,10 +643,6 @@
   color: var(--term-phosphor);
 }
 
-.terminal-comments .twikoo .tk-admin a:hover {
-  color: var(--term-phosphor-bright);
-}
-
 .terminal-comments .twikoo .tk-panel .tk-tabs {
   border-bottom-color: var(--term-border);
 }
@@ -603,10 +651,28 @@
   color: var(--term-text-dim);
 }
 
-.terminal-comments .twikoo .tk-panel .tk-tab:is(:hover, :focus-visible),
+.terminal-comments .twikoo .tk-panel .tk-tab:focus-visible,
 .terminal-comments .twikoo .tk-panel .tk-tab.__active {
   border-bottom-color: var(--term-phosphor);
   color: var(--term-phosphor);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo .tk-password .tk-input-group__append .tk-button:hover {
+    background-color: var(--term-phosphor-bright);
+    border-color: var(--term-phosphor-bright);
+    color: var(--term-bg);
+    box-shadow: 0 0 10px var(--term-phosphor-glow);
+  }
+
+  .terminal-comments .twikoo .tk-admin a:hover {
+    color: var(--term-phosphor-bright);
+  }
+
+  .terminal-comments .twikoo .tk-panel .tk-tab:hover {
+    border-bottom-color: var(--term-phosphor);
+    color: var(--term-phosphor);
+  }
 }
 
 .terminal-comments .twikoo .tk-admin-warn {
@@ -637,7 +703,7 @@
   color: var(--term-phosphor);
 }
 
-.terminal-comments .twikoo .tk-admin .tk-button--text:is(:hover, :focus, :active) {
+.terminal-comments .twikoo .tk-admin .tk-button--text:is(:focus-visible, :active) {
   background-color: var(--term-accent-10);
   border-color: var(--term-border);
   color: var(--term-phosphor-bright);
@@ -664,8 +730,16 @@ body.has-twikoo-comments .OwO .OwO-item {
   color: var(--term-text);
 }
 
-body.has-twikoo-comments .OwO .OwO-item:hover {
-  background-color: var(--term-accent-10);
+@media (hover: hover) and (pointer: fine) {
+  .terminal-comments .twikoo .tk-admin .tk-button--text:hover {
+    background-color: var(--term-accent-10);
+    border-color: var(--term-border);
+    color: var(--term-phosphor-bright);
+  }
+
+  body.has-twikoo-comments .OwO .OwO-item:hover {
+    background-color: var(--term-accent-10);
+  }
 }
 
 body.has-twikoo-comments .tk-lightbox {
