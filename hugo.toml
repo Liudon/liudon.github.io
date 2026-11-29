@@ -19,7 +19,7 @@ defaultContentLanguage = "zh-cn"
   weight = 2
   label = "English"
   title = "Liudon"
-  contentDir = "content/en"
+  contentDir = "content"
   [languages.en.params]
     description = "Life is a process of flowing."
 
