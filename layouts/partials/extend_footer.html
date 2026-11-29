@@ -1,4 +1,5 @@
 {{- if and .IsPage (eq .Section "posts") }}
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4739645989170648"
-        crossorigin="anonymous" fetchpriority="low"></script>
+<script>
+(function(){var loaded=false;function loadAds(){if(loaded)return;loaded=true;['scroll','pointerdown','keydown','touchstart'].forEach(function(e){window.removeEventListener(e,loadAds);});var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4739645989170648';document.head.appendChild(s);}['scroll','pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,loadAds,{once:true,passive:true});});})();
+</script>
 {{- end }}
