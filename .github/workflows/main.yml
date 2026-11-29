@@ -308,21 +308,14 @@ jobs:
           pub = Path("public")
           headers_path = pub / "_headers"
           css_files = sorted((pub / "css").glob("site.min.*.css"))
-          js_files = sorted((pub / "js").glob("site.min.*.js"))
-          if len(css_files) != 1 or len(js_files) != 1:
-              raise SystemExit(f"Expected 1 site CSS and 1 site JS, got {css_files=} {js_files=}")
+          if len(css_files) != 1:
+              raise SystemExit(f"Expected 1 site CSS, got {css_files=}")
 
-          def sri_sha256(path: Path) -> str:
-              digest = hashlib.sha256(path.read_bytes()).digest()
-              return "sha256-" + base64.b64encode(digest).decode("ascii")
-
+          digest = hashlib.sha256(css_files[0].read_bytes()).digest()
+          css_sri = "sha256-" + base64.b64encode(digest).decode("ascii")
           css_url = f"/css/{css_files[0].name}"
-          js_url = f"/js/{js_files[0].name}"
-          css_sri = sri_sha256(css_files[0])
-          js_sri = sri_sha256(js_files[0])
-          preload_lines = (
+          preload_line = (
               f'  Link: <{css_url}>; rel=preload; as=style; crossorigin=anonymous; integrity="{css_sri}"\n'
-              f'  Link: <{js_url}>; rel=preload; as=script; crossorigin=anonymous; integrity="{js_sri}"\n'
           )
 
           content = headers_path.read_text(encoding="utf-8")
@@ -330,8 +323,8 @@ jobs:
           if not content.startswith(marker):
               raise SystemExit("Unexpected public/_headers format: missing leading /* block")
 
-          headers_path.write_text(marker + preload_lines + content[len(marker):], encoding="utf-8")
-          print(f"Injected Early Hints Link headers for {css_url} ({css_sri}) and {js_url} ({js_sri})")
+          headers_path.write_text(marker + preload_line + content[len(marker):], encoding="utf-8")
+          print(f"Injected Early Hints Link header for {css_url} ({css_sri})")
           PY
 
       # ------------------------------------------------------
