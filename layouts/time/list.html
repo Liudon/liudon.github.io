@@ -7,7 +7,7 @@
   <meta name="description" content="{{ .Description | default site.Params.description | plainify | truncate 160 }}">
   <meta name="robots" content="{{ .Params.robots | default "index, follow" }}">
   <link rel="canonical" href="{{ .Permalink }}">
-  {{- if gt (len hugo.Sites) 1 }}
+  {{- if gt (len .AllTranslations) 1 }}
     {{- range .AllTranslations }}
   <link rel="alternate" hreflang="{{ .Language.Locale | default .Language.Lang }}" href="{{ .Permalink }}">
     {{- end }}

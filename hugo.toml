@@ -22,6 +22,11 @@ defaultContentLanguage = "zh-cn"
   contentDir = "content"
   [languages.en.params]
     description = "Life is a process of flowing."
+    keywords = ["Liudon", "blog", "engineering", "tech", "life"]
+    [languages.en.params.sponsor]
+      bio = "If this helped, feel free to buy me a coffee"
+    [languages.en.params.twikoo]
+      lang = "en"
 
 # Posts per page (Hugo >= 0.158 key; older Hugo versions use `paginate = 10`)
 [pagination]
