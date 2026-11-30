@@ -3,10 +3,10 @@ title: "将博客部署到星际文件系统(IPFS)"
 date: 2023-02-21T19:46:58+08:00
 draft: false
 tags:
-- hugo
-- ipfs
+- Hugo
+- IPFS
 - github
-- cloudflare
+- Cloudflare
 cover:
     image: "20230222122431.png"
     alt: "将博客部署到星际文件系统(IPFS)"

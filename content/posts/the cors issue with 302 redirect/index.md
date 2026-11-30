@@ -3,7 +3,7 @@ title: "302跳转的跨域问题(CORS)"
 date: 2024-05-17T20:13:57+08:00
 draft: false
 tags:
-- cors
+- CORS
 ---
 
 302跳转的跨域问题

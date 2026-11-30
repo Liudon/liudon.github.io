@@ -4,10 +4,10 @@ date: 2022-07-29T23:16:01+08:00
 draft: false
 slug: deploy blog to cloudflare pages
 tags:
-- cloudflare pages
+- Cloudflare Pages
 - github pages
-- hugo
-- cloudflare
+- Hugo
+- Cloudflare
 ---
 
 目前博客是部署到了`Github Pages`上，具体实现见[博客架构说明](https://liudon.com/posts/%E5%8D%9A%E5%AE%A2%E6%9E%B6%E6%9E%84%E8%AF%B4%E6%98%8E/)。

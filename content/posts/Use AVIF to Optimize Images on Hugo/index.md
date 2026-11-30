@@ -6,8 +6,8 @@ draft: false
 description: "记录 2024 年通过 GitHub Actions 和 ImageMagick 为 Hugo 预生成 AVIF/WebP 图片的实践，以及本站后续升级后的多尺寸响应式方案。"
 tags:
     - 博客优化
-    - hugo
-    - avif
+    - Hugo
+    - AVIF
     - imagemagic
     - github
 ---

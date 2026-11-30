@@ -3,7 +3,7 @@ title: "让你的IPFS站点持久在线：接入Filebase的Names(IPNS)服务"
 date: 2024-09-04T22:39:37+08:00
 draft: false
 tags:
-- ipfs
+- IPFS
 - filebase
 - github
 ---

@@ -3,7 +3,7 @@ title: "加速Cloudflare访问"
 date: 2024-02-21T20:25:49+08:00
 draft: false
 tags:
-    - cloudflare
+    - Cloudflare
     - 博客优化
 ---
 

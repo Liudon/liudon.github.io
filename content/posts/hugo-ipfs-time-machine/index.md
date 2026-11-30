@@ -3,8 +3,8 @@ title: "我给博客做了一个时光机"
 date: 2026-09-21T21:23:15+08:00
 draft: false
 tags:
-  - hugo
-  - ipfs
+  - Hugo
+  - IPFS
   - 博客优化
 keywords:
   - hugo ipfs

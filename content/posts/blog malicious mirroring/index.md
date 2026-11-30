@@ -3,7 +3,7 @@ title: "博客被恶意镜像"
 date: 2024-09-26T22:18:23+08:00
 draft: false
 tags:
-    - cloudflare
+    - Cloudflare
     - github
     - google
 ---

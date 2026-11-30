@@ -7,7 +7,7 @@ description: "记录 WrenAI GenBI Classic 的本地部署过程：通过 Docker 
 tags:
 - wrenAI
 - llm
-- docker
+- Docker
 - ollama
 ---
 

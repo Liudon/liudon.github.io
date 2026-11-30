@@ -5,7 +5,7 @@ draft: false
 tags:
     - google
     - github
-    - hugo
+    - Hugo
 ---
 
 对于一个新站点来说，总是想着能让搜索引擎快点收录网站内容。

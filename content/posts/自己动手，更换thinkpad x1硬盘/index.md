@@ -2,7 +2,7 @@
 title: "自己动手，更换thinkpad x1硬盘"
 date: 2022-04-22T08:04:18+08:00
 draft: false
-tags: ["thinkpad","SSD","硬盘","三星"]
+tags: ["thinkpad", "SSD", "硬盘", "三星"]
 ---
 
 电脑突然没法用了，提示"A disk read error occurred"的错误。

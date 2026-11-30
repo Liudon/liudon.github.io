@@ -4,7 +4,7 @@ date: 2026-04-14T22:12:17+08:00
 lastmod: 2026-09-09T00:00:00+08:00
 draft: false
 description: "记录在 2 核 4G 云服务器上部署和使用 OpenClaw、Hermes Agent 的过程，以及内存、定时任务和辅助模型计费问题。"
-tags: ["ai agent","openclaw","hermes agent"]
+tags: ["ai agent", "openclaw", "Hermes Agent"]
 ---
 
 > AI 智能体（AI Agent）是一种能够感知环境、进行推理并自主行动以实现特定目标的智能系统。

@@ -5,11 +5,11 @@ lastmod: 2026-09-09T00:00:00+08:00
 draft: false
 description: "记录在 Netlify 部署 Twikoo 评论系统、配置 MongoDB、自定义域名，以及排查 CORS、404 和云函数路径问题的过程。"
 tags:
-- netlify
-- twikoo
+- Netlify
+- Twikoo
 - github
 - vercel
-- hugo
+- Hugo
 ---
 
 

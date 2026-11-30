@@ -9,7 +9,7 @@ tags:
 - 博客优化
 - CLS
 - PagerMod
-- hugo
+- Hugo
 cover:
     image: "74TRx6aETydsBGa2IZ7R.png"
     alt: "累计布局偏移修复方案改进 —— 自动生成图片宽高"

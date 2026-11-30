@@ -3,7 +3,7 @@ title: "清明踏春，爬山看海"
 date: 2025-04-06T22:47:37+08:00
 slug: qingming festival holiday 2025
 draft: false
-tags: ["爬山","遛娃"]
+tags: ["爬山", "遛娃"]
 ---
 
 自从买了登山杖，娃一直说想去爬山。

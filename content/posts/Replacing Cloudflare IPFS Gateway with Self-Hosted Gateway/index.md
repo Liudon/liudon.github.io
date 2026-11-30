@@ -2,7 +2,7 @@
 title: "搭建自托管IPFS Gateway服务，替代Cloudflare的IPFS Gateway"
 date: 2024-05-22T21:20:20+08:00
 draft: false
-tags: ["cloudflare","ipfs"]
+tags: ["Cloudflare", "IPFS"]
 ---
 
 #### 背景

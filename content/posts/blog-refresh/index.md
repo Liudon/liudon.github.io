@@ -4,7 +4,7 @@ date: 2026-09-04T11:41:08+08:00
 draft: false
 tags:
   - 博客优化
-  - hugo
+  - Hugo
 keywords:
   - 博客美化
   - hugo主题

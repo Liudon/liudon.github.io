@@ -3,7 +3,7 @@ title: "修正Hugo的JSON Feed格式"
 date: 2023-03-25T14:11:18+08:00
 draft: false
 tags:
-    - hugo
+    - Hugo
 ---
 
 #### 问题背景

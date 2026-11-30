@@ -7,7 +7,7 @@ tags:
   - Hugo
   - Lighthouse
   - 博客优化
-  - Avif
+  - AVIF
   - Core Web Vitals
 keywords:
   - 博客性能优化

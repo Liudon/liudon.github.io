@@ -5,7 +5,7 @@ lastmod: 2026-09-09T00:00:00+08:00
 draft: false
 description: "记录基于 Hugo Image Processing 和 Page Bundle 生成响应式 WebP 图片的历史实现。本站当前方案已升级为多尺寸 AVIF/WebP 预生成与构建缓存。"
 tags:
-- hugo
+- Hugo
 - 博客优化
 ---
 
