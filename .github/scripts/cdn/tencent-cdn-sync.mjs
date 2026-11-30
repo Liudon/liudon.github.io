@@ -394,6 +394,7 @@ async function applyPlan(planFile, pushEpochSec) {
   ];
 
   if (plan.purgeMode === "urls" && plan.purgeUrls.length > 0) {
+    console.log("Purging URLs:\n" + plan.purgeUrls.map((u) => `  - ${u}`).join("\n"));
     const resp = await callTencentCdn(
       "PurgeUrlsCache",
       { Urls: plan.purgeUrls, UrlEncode: true },
@@ -401,8 +402,18 @@ async function applyPlan(planFile, pushEpochSec) {
       secretKey
     );
     console.log(`PurgeUrlsCache OK (${plan.purgeUrls.length} URLs), TaskId=${resp.TaskId}`);
-    summaryLines.push(`- Purge: \`PurgeUrlsCache\` (${plan.purgeUrls.length} URLs, TaskId: \`${resp.TaskId}\`)`);
+    summaryLines.push(
+      `- Purge: \`PurgeUrlsCache\` (${plan.purgeUrls.length} URLs, TaskId: \`${resp.TaskId}\`)`,
+      "",
+      `<details><summary>Purged URLs (${plan.purgeUrls.length})</summary>`,
+      "",
+      ...plan.purgeUrls.map((u) => `- ${u}`),
+      "",
+      "</details>",
+      ""
+    );
   } else if (plan.purgeMode === "path" && plan.purgePaths.length > 0) {
+    console.log("Purging paths:\n" + plan.purgePaths.map((p) => `  - ${p}`).join("\n"));
     const resp = await callTencentCdn(
       "PurgePathCache",
       { Paths: plan.purgePaths, FlushType: "flush", UrlEncode: true },
@@ -418,6 +429,7 @@ async function applyPlan(planFile, pushEpochSec) {
   }
 
   if (plan.warmupUrls && plan.warmupUrls.length > 0) {
+    console.log("Warming up URLs:\n" + plan.warmupUrls.map((u) => `  - ${u}`).join("\n"));
     if (plan.purgeMode !== "none") await sleep(3000);
     try {
       const resp = await callTencentCdn(
@@ -427,7 +439,16 @@ async function applyPlan(planFile, pushEpochSec) {
         secretKey
       );
       console.log(`PushUrlsCache OK (${plan.warmupUrls.length} URLs), TaskId=${resp.TaskId}`);
-      summaryLines.push(`- Warmup: \`PushUrlsCache\` (${plan.warmupUrls.length} URLs, TaskId: \`${resp.TaskId}\`)`);
+      summaryLines.push(
+        `- Warmup: \`PushUrlsCache\` (${plan.warmupUrls.length} URLs, TaskId: \`${resp.TaskId}\`)`,
+        "",
+        `<details><summary>Warmed-up URLs (${plan.warmupUrls.length})</summary>`,
+        "",
+        ...plan.warmupUrls.map((u) => `- ${u}`),
+        "",
+        "</details>",
+        ""
+      );
     } catch (err) {
       console.warn("PushUrlsCache warning (purge already succeeded):", err.message);
       summaryLines.push(`- Warmup: skipped/failed (${err.message})`);
