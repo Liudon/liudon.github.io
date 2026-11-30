@@ -1,5 +1,5 @@
-// Minimal Analytics 4 v1.12.0
-// Source: https://github.com/idarek/minimal-analytics-4
+// Minimal Analytics 4 (customized with Web Vitals RUM & visibility-aware engagement)
+// Base: https://github.com/idarek/minimal-analytics-4
 (function () {
   const analyticsHosts = new Set(["liudon.com", "blog.liudon.xyz"]);
   if (!analyticsHosts.has(window.location.hostname)) return;
@@ -21,235 +21,403 @@
     const debug = false;
     const pageId = Math.floor(Math.random() * 1000000000) + 1;
     const pageStartTime = Date.now();
-    let lastEventTime = pageStartTime;
-  let enScroll = false;
-  let enFdl = false;
-  let enEngagement = false;
-  let enClick = false;
-  let rafPending = false;
+    let visibleSince = document.visibilityState === "hidden" ? null : pageStartTime;
+    let accumulatedVisibleMs = 0;
+    let rafPending = false;
+    let initialViewSent = false;
 
-  const lStor = (function () {
-    try {
-      localStorage.setItem("t", "t");
-      localStorage.removeItem("t");
-      return localStorage;
-    } catch (error) {
-      return {
-        getItem: () => null,
-        setItem: () => null,
-        removeItem: () => null
-      };
-    }
-  })();
-
-  const doc = document;
-  const docEl = document.documentElement;
-  const docBody = document.body;
-  const docLoc = document.location;
-  const display = screen;
-  const nav = navigator || {};
-  const generateId = () => Math.floor(Math.random() * 1000000000) + 1;
-  const generateDateId = () => Math.floor(Date.now() / 1000);
-  const generateClientId = () => generateId() + "." + generateDateId();
-  const encode = encodeURIComponent;
-
-  const clientId = () => {
-    let cid = lStor.getItem("cid_v4");
-    if (!cid) {
-      cid = generateClientId();
-      lStor.setItem("cid_v4", cid);
-    }
-    return cid;
-  };
-
-  const serialize = (object) => {
-    const fields = [];
-    for (const property in object) {
-      if (Object.prototype.hasOwnProperty.call(object, property) && object[property] !== undefined) {
-        fields.push(encode(property) + "=" + encode(object[property]));
+    const lStor = (function () {
+      try {
+        localStorage.setItem("t", "t");
+        localStorage.removeItem("t");
+        return localStorage;
+      } catch (error) {
+        return {
+          getItem: () => null,
+          setItem: () => null,
+          removeItem: () => null
+        };
       }
-    }
-    return fields.join("&");
-  };
+    })();
 
-  const searchString = docLoc.search;
-  const searchParams = new URLSearchParams(searchString);
-  const getUtm = (key) => searchParams.get("utm_" + key);
-  const searchKey = [...searchParams.keys()].find((key) =>
-    config.searchKeys.includes(key.toLowerCase())
-  );
-  const searchTerm = searchKey ? searchParams.get(searchKey) : undefined;
-  const isSearch = Boolean(searchTerm);
+    const doc = document;
+    const docEl = document.documentElement;
+    const docBody = document.body;
+    const docLoc = document.location;
+    const display = screen;
+    const nav = navigator || {};
+    const generateId = () => Math.floor(Math.random() * 1000000000) + 1;
+    const generateDateId = () => Math.floor(Date.now() / 1000);
+    const generateClientId = () => generateId() + "." + generateDateId();
+    const encode = encodeURIComponent;
 
-  const eventId = () => {
-    if (enScroll) return "scroll";
-    if (enFdl) return "file_download";
-    if (enEngagement) return "user_engagement";
-    if (enClick) return "click";
-    if (isSearch) return "view_search_results";
-    return "page_view";
-  };
-
-  const scrollPercentage = () => (enScroll ? "90" : undefined);
-
-  const currentSearchTerm = () => {
-    if (!isSearch || enScroll || enFdl || enEngagement || enClick) return undefined;
-    return searchTerm;
-  };
-
-  function sendEvent(extension, filename, linkText, linkUrl) {
-    const engagementTime = Date.now() - lastEventTime;
-    lastEventTime = Date.now();
-    const existingClientId = lStor.getItem("cid_v4");
-
-    const firstVisit = () => {
-      if (existingClientId || enScroll || enFdl || enEngagement || enClick) return undefined;
-      return "1";
+    const clientId = () => {
+      let cid = lStor.getItem("cid_v4");
+      if (!cid) {
+        cid = generateClientId();
+        lStor.setItem("cid_v4", cid);
+      }
+      return cid;
     };
 
-    const now = generateDateId();
-    const lastActive = lStor.getItem("_ga_last") || 0;
-    let sessionId = lStor.getItem("_ga_sid");
-    let sessionCount = lStor.getItem("_ga_sct") || 0;
-    let isNewSession = false;
-
-    if (!sessionId || now - lastActive > config.timeout / 1000) {
-      isNewSession = true;
-      sessionId = now;
-      sessionCount = Number(sessionCount) + 1;
-      lStor.setItem("_ga_sid", sessionId);
-      lStor.setItem("_ga_sct", sessionCount);
-      lStor.setItem("_ga_hits", "0");
-    }
-
-    lStor.setItem("_ga_last", now);
-    const hits = Number(lStor.getItem("_ga_hits") || 0) + 1;
-    lStor.setItem("_ga_hits", hits);
-
-    const utmSource = getUtm("source");
-    const utmMedium = getUtm("medium");
-    const utmCampaign = getUtm("campaign");
-
-    if (isNewSession) {
-      if (utmSource) {
-        lStor.setItem("_ga_utm_source", utmSource);
-        lStor.setItem("_ga_utm_medium", utmMedium || "");
-        lStor.setItem("_ga_utm_campaign", utmCampaign || "");
-      } else {
-        lStor.removeItem("_ga_utm_source");
-        lStor.removeItem("_ga_utm_medium");
-        lStor.removeItem("_ga_utm_campaign");
+    const serialize = (object) => {
+      const fields = [];
+      for (const property in object) {
+        if (Object.prototype.hasOwnProperty.call(object, property) && object[property] !== undefined) {
+          fields.push(encode(property) + "=" + encode(object[property]));
+        }
       }
-    }
+      return fields.join("&");
+    };
 
-    const data = serialize({
-      v: "2",
-      tid: config.tid,
-      _p: pageId,
-      sr: display.width + "x" + display.height,
-      ul: nav.language ? nav.language.toLowerCase() : undefined,
-      cid: clientId(),
-      _fv: firstVisit(),
-      dl: docLoc.origin + docLoc.pathname + searchString,
-      dt: doc.title || undefined,
-      dr: doc.referrer || undefined,
-      seg: hits > 1 || Date.now() - pageStartTime > 10000 ? "1" : undefined,
-      "epn.percent_scrolled": scrollPercentage(),
-      "ep.search_term": currentSearchTerm(),
-      "ep.file_extension": extension || undefined,
-      "ep.file_name": filename || undefined,
-      "ep.link_text": linkText || undefined,
-      "ep.link_url": linkUrl || undefined,
-      _s: hits,
-      sid: sessionId,
-      sct: sessionCount,
-      _ss: isNewSession ? "1" : undefined,
-      en: eventId(),
-      _et: engagementTime,
-      cs: lStor.getItem("_ga_utm_source") || undefined,
-      cm: lStor.getItem("_ga_utm_medium") || undefined,
-      cn: lStor.getItem("_ga_utm_campaign") || undefined,
-      "ep.outbound": enClick ? "true" : undefined,
-      _dbg: debug ? 1 : undefined
-    });
+    const searchString = docLoc.search;
+    const searchParams = new URLSearchParams(searchString);
+    const getUtm = (key) => searchParams.get("utm_" + key);
+    const searchKey = [...searchParams.keys()].find((key) =>
+      config.searchKeys.includes(key.toLowerCase())
+    );
+    const searchTerm = searchKey ? searchParams.get(searchKey) : undefined;
+    const isSearch = Boolean(searchTerm);
 
-    const url = config.endpoint + "?" + data;
-    if (nav.sendBeacon) {
-      nav.sendBeacon(url);
-    } else {
-      const request = new XMLHttpRequest();
-      request.open("POST", url, true);
-      request.send();
-    }
-  }
-
-  if (typeof window.requestIdleCallback === "function") {
-    window.requestIdleCallback(function () { sendEvent(); }, { timeout: 2000 });
-  } else {
-    window.setTimeout(function () { sendEvent(); }, 0);
-  }
-
-  function getScrollPercentage() {
-    const scrollable = (docEl.scrollHeight || docBody.scrollHeight) - docEl.clientHeight;
-    return scrollable > 0
-      ? ((docEl.scrollTop || docBody.scrollTop) / scrollable) * 100
-      : 0;
-  }
-
-  function handleScroll() {
-    if (rafPending) return;
-    rafPending = true;
-
-    requestAnimationFrame(function () {
-      rafPending = false;
-      if (getScrollPercentage() >= 90) {
-        enScroll = true;
-        sendEvent();
-        doc.removeEventListener("scroll", handleScroll);
-        enScroll = false;
+    function consumeEngagementTime() {
+      const now = Date.now();
+      let total = accumulatedVisibleMs;
+      if (visibleSince !== null) {
+        total += Math.max(0, now - visibleSince);
+        visibleSince = doc.visibilityState === "hidden" ? null : now;
       }
-    });
-  }
+      accumulatedVisibleMs = 0;
+      return total;
+    }
 
-  doc.addEventListener("scroll", handleScroll, { passive: true });
+    function sendEvent(eventName, extraParams) {
+      const engagementTime = consumeEngagementTime();
+      const existingClientId = lStor.getItem("cid_v4");
+      const isInitial = eventName === "page_view" || eventName === "view_search_results";
+      const firstVisit = !existingClientId && isInitial ? "1" : undefined;
 
-  doc.addEventListener("click", function (event) {
-    if (!(event.target instanceof Element)) return;
-    const element = event.target.closest("a");
-    if (!element || !element.getAttribute("href")) return;
+      const now = generateDateId();
+      const lastActive = Number(lStor.getItem("_ga_last") || 0);
+      let sessionId = lStor.getItem("_ga_sid");
+      let sessionCount = Number(lStor.getItem("_ga_sct") || 0);
+      let isNewSession = false;
 
-    const url = element.getAttribute("href");
-    const cleanPath = url.split(/[?#]/)[0];
-    const file = cleanPath.substring(cleanPath.lastIndexOf("/") + 1);
-    const lastDotIndex = file.lastIndexOf(".");
-    const extension = lastDotIndex !== -1
-      ? file.substring(lastDotIndex + 1).toLowerCase()
-      : "";
-    const cleanFilename = lastDotIndex !== -1 ? file.substring(0, lastDotIndex) : file;
-    const linkText = element.textContent ? element.textContent.trim().substring(0, 100) : "";
+      if (!sessionId || now - lastActive > config.timeout / 1000) {
+        isNewSession = true;
+        sessionId = now;
+        sessionCount += 1;
+        lStor.setItem("_ga_sid", String(sessionId));
+        lStor.setItem("_ga_sct", String(sessionCount));
+        lStor.setItem("_ga_hits", "0");
+      }
 
-    if (element.hasAttribute("download") || config.ext.includes(extension)) {
-      enFdl = true;
-      sendEvent(
-        extension || undefined,
-        cleanFilename || undefined,
-        linkText,
-        url.replace(docLoc.origin, "")
+      lStor.setItem("_ga_last", String(now));
+      const hits = Number(lStor.getItem("_ga_hits") || 0) + 1;
+      lStor.setItem("_ga_hits", String(hits));
+
+      const utmSource = getUtm("source");
+      const utmMedium = getUtm("medium");
+      const utmCampaign = getUtm("campaign");
+
+      if (isNewSession) {
+        if (utmSource) {
+          lStor.setItem("_ga_utm_source", utmSource);
+          lStor.setItem("_ga_utm_medium", utmMedium || "");
+          lStor.setItem("_ga_utm_campaign", utmCampaign || "");
+        } else {
+          lStor.removeItem("_ga_utm_source");
+          lStor.removeItem("_ga_utm_medium");
+          lStor.removeItem("_ga_utm_campaign");
+        }
+      }
+
+      const payload = Object.assign(
+        {
+          v: "2",
+          tid: config.tid,
+          _p: pageId,
+          sr: display.width + "x" + display.height,
+          ul: nav.language ? nav.language.toLowerCase() : undefined,
+          cid: clientId(),
+          _fv: firstVisit,
+          dl: docLoc.origin + docLoc.pathname + searchString,
+          dt: doc.title || undefined,
+          dr: doc.referrer || undefined,
+          seg: hits > 1 || Date.now() - pageStartTime > 10000 ? "1" : undefined,
+          _s: hits,
+          sid: sessionId,
+          sct: sessionCount,
+          _ss: isNewSession ? "1" : undefined,
+          en: eventName,
+          _et: engagementTime,
+          cs: lStor.getItem("_ga_utm_source") || undefined,
+          cm: lStor.getItem("_ga_utm_medium") || undefined,
+          cn: lStor.getItem("_ga_utm_campaign") || undefined,
+          _dbg: debug ? 1 : undefined
+        },
+        extraParams || {}
       );
-      enFdl = false;
-    } else if (element.hostname && element.hostname !== docLoc.hostname) {
-      enClick = true;
-      sendEvent(undefined, undefined, linkText, url);
-      enClick = false;
+
+      const url = config.endpoint + "?" + serialize(payload);
+      if (nav.sendBeacon) {
+        nav.sendBeacon(url);
+      } else {
+        const request = new XMLHttpRequest();
+        request.open("POST", url, true);
+        request.send();
+      }
     }
-  }, true);
+
+    function sendInitialPageView() {
+      if (initialViewSent) return;
+      initialViewSent = true;
+      if (isSearch) {
+        sendEvent("view_search_results", { "ep.search_term": searchTerm });
+      } else {
+        sendEvent("page_view");
+      }
+    }
+
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(sendInitialPageView, { timeout: 2000 });
+    } else {
+      window.setTimeout(sendInitialPageView, 0);
+    }
+
+    /* ------------------------------------------------------------------
+       Web Vitals RUM (TTFB, FCP, LCP, CLS, INP) — zero external deps
+       Flushes at most once per page when the page hides or unloads.
+       ------------------------------------------------------------------ */
+    const MAX_VALID_MS = 60000;
+    const observers = [];
+    let firstHiddenTime = doc.visibilityState === "hidden" ? 0 : Infinity;
+    let vitalsSent = false;
+    let fcpMs;
+    let lcpMs;
+    let clsMax = 0;
+    let clsSupported = false;
+    let clsSessionValue = 0;
+    let clsSessionEntries = [];
+    const inpByInteraction = new Map();
+
+    const getNavEntry = () => {
+      if (typeof performance === "undefined" || typeof performance.getEntriesByType !== "function") {
+        return null;
+      }
+      const list = performance.getEntriesByType("navigation");
+      return list && list.length ? list[0] : null;
+    };
+
+    const getActivationStart = () => {
+      const navEntry = getNavEntry();
+      return (navEntry && navEntry.activationStart) || 0;
+    };
+
+    const observeMetric = (options, callback) => {
+      if (typeof PerformanceObserver !== "function") return false;
+      try {
+        const po = new PerformanceObserver((list) => {
+          callback(list.getEntries());
+        });
+        po.observe(options);
+        observers.push({ po, callback });
+        return true;
+      } catch (e) {
+        // Unsupported entry type on this browser; safely ignore.
+        return false;
+      }
+    };
+
+    observeMetric({ type: "paint", buffered: true }, (entries) => {
+      const activationStart = getActivationStart();
+      for (const entry of entries) {
+        if (entry.name === "first-contentful-paint" && entry.startTime < firstHiddenTime) {
+          const val = Math.max(0, Math.round(entry.startTime - activationStart));
+          if (val <= MAX_VALID_MS) fcpMs = val;
+        }
+      }
+    });
+
+    observeMetric({ type: "largest-contentful-paint", buffered: true }, (entries) => {
+      const activationStart = getActivationStart();
+      for (const entry of entries) {
+        if (entry.startTime < firstHiddenTime) {
+          const val = Math.max(0, Math.round(entry.startTime - activationStart));
+          if (val <= MAX_VALID_MS) lcpMs = val;
+        }
+      }
+    });
+
+    clsSupported = observeMetric({ type: "layout-shift", buffered: true }, (entries) => {
+      for (const entry of entries) {
+        if (entry.hadRecentInput) continue;
+        const firstEntry = clsSessionEntries[0];
+        const lastEntry = clsSessionEntries[clsSessionEntries.length - 1];
+        if (
+          clsSessionValue &&
+          firstEntry &&
+          lastEntry &&
+          entry.startTime - lastEntry.startTime < 1000 &&
+          entry.startTime - firstEntry.startTime < 5000
+        ) {
+          clsSessionValue += entry.value;
+          clsSessionEntries.push(entry);
+        } else {
+          clsSessionValue = entry.value;
+          clsSessionEntries = [entry];
+        }
+        if (clsSessionValue > clsMax) clsMax = clsSessionValue;
+      }
+    });
+
+    observeMetric({ type: "event", buffered: true, durationThreshold: 40 }, (entries) => {
+      for (const entry of entries) {
+        if (!entry.interactionId) continue;
+        const prev = inpByInteraction.get(entry.interactionId) || 0;
+        if (entry.duration > prev && entry.duration <= MAX_VALID_MS) {
+          inpByInteraction.set(entry.interactionId, entry.duration);
+        }
+      }
+    });
+
+    function flushWebVitals() {
+      if (vitalsSent) return;
+      vitalsSent = true;
+
+      for (const item of observers) {
+        try {
+          if (typeof item.po.takeRecords === "function") {
+            const pending = item.po.takeRecords();
+            if (pending && pending.length) item.callback(pending);
+          }
+          item.po.disconnect();
+        } catch (e) {}
+      }
+      observers.length = 0;
+
+      const navEntry = getNavEntry();
+      const activationStart = (navEntry && navEntry.activationStart) || 0;
+      const navType = activationStart > 0
+        ? "prerender"
+        : ((navEntry && navEntry.type) || "navigate");
+
+      let ttfbMs;
+      if (navEntry && navEntry.responseStart > 0 && firstHiddenTime > 0) {
+        const rawTtfb = Math.max(0, Math.round(navEntry.responseStart - activationStart));
+        if (rawTtfb <= MAX_VALID_MS) ttfbMs = rawTtfb;
+      }
+
+      let inpMs;
+      if (inpByInteraction.size > 0) {
+        let worst = 0;
+        inpByInteraction.forEach((d) => {
+          if (d > worst) worst = d;
+        });
+        if (worst > 0) inpMs = Math.round(worst);
+      }
+
+      const clsThousandths = clsSupported ? Math.round(clsMax * 1000) : undefined;
+      if (
+        ttfbMs === undefined &&
+        fcpMs === undefined &&
+        lcpMs === undefined &&
+        clsThousandths === undefined &&
+        inpMs === undefined
+      ) {
+        return;
+      }
+
+      sendEvent("web_vitals", {
+        "ep.nav_type": navType,
+        "epn.ttfb": ttfbMs,
+        "epn.fcp": fcpMs,
+        "epn.lcp": lcpMs,
+        "epn.cls": clsThousandths,
+        "epn.inp": inpMs
+      });
+    }
+
+    function getScrollPercentage() {
+      const scrollable = (docEl.scrollHeight || docBody.scrollHeight) - docEl.clientHeight;
+      return scrollable > 0
+        ? ((docEl.scrollTop || docBody.scrollTop) / scrollable) * 100
+        : 0;
+    }
+
+    function handleScroll() {
+      if (rafPending) return;
+      rafPending = true;
+
+      requestAnimationFrame(function () {
+        rafPending = false;
+        if (getScrollPercentage() >= 90) {
+          sendEvent("scroll", { "epn.percent_scrolled": "90" });
+          doc.removeEventListener("scroll", handleScroll);
+        }
+      });
+    }
+
+    doc.addEventListener("scroll", handleScroll, { passive: true });
+
+    doc.addEventListener("click", function (event) {
+      if (!(event.target instanceof Element)) return;
+      const element = event.target.closest("a");
+      if (!element || !element.getAttribute("href")) return;
+
+      const url = element.getAttribute("href");
+      const cleanPath = url.split(/[?#]/)[0];
+      const file = cleanPath.substring(cleanPath.lastIndexOf("/") + 1);
+      const lastDotIndex = file.lastIndexOf(".");
+      const extension = lastDotIndex !== -1
+        ? file.substring(lastDotIndex + 1).toLowerCase()
+        : "";
+      const cleanFilename = lastDotIndex !== -1 ? file.substring(0, lastDotIndex) : file;
+      const linkText = element.textContent ? element.textContent.trim().substring(0, 100) : "";
+
+      if (element.hasAttribute("download") || config.ext.includes(extension)) {
+        sendEvent("file_download", {
+          "ep.file_extension": extension || undefined,
+          "ep.file_name": cleanFilename || undefined,
+          "ep.link_text": linkText || undefined,
+          "ep.link_url": url.replace(docLoc.origin, "")
+        });
+      } else if (element.hostname && element.hostname !== docLoc.hostname) {
+        sendEvent("click", {
+          "ep.link_text": linkText || undefined,
+          "ep.link_url": url,
+          "ep.outbound": "true"
+        });
+      }
+    }, true);
+
+    function flushOnExit() {
+      if (!initialViewSent) sendInitialPageView();
+      flushWebVitals();
+      if (visibleSince !== null) {
+        accumulatedVisibleMs += Math.max(0, Date.now() - visibleSince);
+        visibleSince = null;
+      }
+      if (accumulatedVisibleMs > 0) {
+        sendEvent("user_engagement");
+      }
+    }
 
     doc.addEventListener("visibilitychange", function () {
       if (doc.visibilityState === "hidden") {
-        enEngagement = true;
-        sendEvent();
-        enEngagement = false;
+        if (typeof performance !== "undefined") {
+          firstHiddenTime = Math.min(firstHiddenTime, performance.now());
+        }
+        flushOnExit();
+      } else {
+        visibleSince = Date.now();
       }
+    });
+
+    window.addEventListener("pagehide", function () {
+      if (typeof performance !== "undefined") {
+        firstHiddenTime = Math.min(firstHiddenTime, performance.now());
+      }
+      flushOnExit();
     });
   }
 
