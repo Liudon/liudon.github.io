@@ -390,6 +390,37 @@
       }
     }, true);
 
+    doc.addEventListener("click", function (event) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.target instanceof Element)
+      ) {
+        return;
+      }
+      const element = event.target.closest("a[href]");
+      if (!element || element.hasAttribute("download")) return;
+      const targetAttr = element.getAttribute("target");
+      if (targetAttr && targetAttr !== "_self") return;
+
+      let targetUrl;
+      try {
+        targetUrl = new URL(element.href, docLoc.href);
+      } catch (e) {
+        return;
+      }
+      if (targetUrl.origin !== docLoc.origin) return;
+      if (targetUrl.protocol !== "http:" && targetUrl.protocol !== "https:") return;
+      if (targetUrl.pathname === docLoc.pathname && targetUrl.search === docLoc.search) return;
+
+      if (!initialViewSent) sendInitialPageView();
+      flushWebVitals();
+    });
+
     function flushOnExit() {
       if (!initialViewSent) sendInitialPageView();
       flushWebVitals();
