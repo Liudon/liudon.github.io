@@ -39,6 +39,10 @@ show_pagination: false
 {{< /cards >}}
 
 {{< cards >}}
-{{< card name="老张博客" url="https://laozhang.org?referer=https://liudon.com" icon="https://picx.s3.bitiful.net/2023/05/01/644f0e3acd666.png" description="老张头" />}}
-{{< card name="InkCodes" url="https://inkcodes.com?referer=https://liudon.com" icon="https://weavatar.com/avatar/53e97c1d70144099d065a94b7c0eb71c4f0b3e63bf82da230626abb4acee83b2.webp?s=100" description="读书，学习，睡觉" />}}
+{{< card name="老张博客" url="https://laozhang.org" icon="https://picx.s3.bitiful.net/2023/05/01/644f0e3acd666.png" description="老张头" />}}
+{{< card name="InkCodes" url="https://inkcodes.com" icon="https://weavatar.com/avatar/53e97c1d70144099d065a94b7c0eb71c4f0b3e63bf82da230626abb4acee83b2.webp?s=100" description="读书，学习，睡觉" />}}
+{{< /cards >}}
+
+{{< cards >}}
+{{< card name="Sukka's Blog" url="https://blog.skk.moe" icon="https://cdn.skk.moe/avatar/96x96.png" description="童话只美在真实却从不续写" />}}
 {{< /cards >}}
