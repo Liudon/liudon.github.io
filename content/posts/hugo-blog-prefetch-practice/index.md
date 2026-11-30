@@ -40,7 +40,7 @@ keywords:
 
 **页面预取（Prefetch）** 的思路很直接：趁用户还在读当前页、网络空闲的时候，**猜用户接下来可能点的链接，提前把下一页拉到本地**。按提前的程度不同，浏览器里主要分两档：
 
-![普通点击、Prefetch 预取与 Prerender 预渲染的加载时序对比](prefetch-comparison.jpg)
+![普通点击、Prefetch 预取与 Prerender 预渲染的加载时序对比](prefetch-comparison.png)
 
 - **Prefetch（预取）**：只提前下载下一页的纯 HTML 文本（不执行 JS、不拉图片），开销极小；点击后省掉最耗时的 HTML 网络等待。
 - **Prerender（预渲染）**：相当于在后台开一个隐藏标签页，把下一页提前渲染好；点击瞬间直接切换，体感就是“秒开”，但内存和执行成本更高，只能谨慎按需触发。
@@ -159,7 +159,7 @@ x-cache-lookup: Cache Miss
 
 问题出在 Cloudflare 后台开启的 **Speed Brain** 上：
 
-![浏览器经腾讯云 CDN 回源 Cloudflare Pages 触发 Speed Brain 503 的链路图](cdn-prefetch-503.jpg)
+![浏览器经腾讯云 CDN 回源 Cloudflare Pages 触发 Speed Brain 503 的链路图](cdn-prefetch-503.png)
 
 Cloudflare Speed Brain 的本意是自动注入 `/cdn-cgi/speculation` 帮站点做预取，但它在边缘带了一条限制：**凡是带着 `Sec-Purpose: prefetch` 且在 Cloudflare 侧属于 `DYNAMIC` 未缓存状态的请求，一律直接回 `503`**。国内链路经过腾讯云 CDN 回源透传了这个请求头，结果把自己的预取全挡在了门外；同时 Speed Brain 自身注入的 `/cdn-cgi/speculation` 还会额外多出一个耗时约 700ms 的请求。
 
