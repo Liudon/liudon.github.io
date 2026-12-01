@@ -79,6 +79,20 @@
     const searchTerm = searchKey ? searchParams.get(searchKey) : undefined;
     const isSearch = Boolean(searchTerm);
 
+    let consumedVisibleMs = 0;
+
+    function getPendingVisibleMs() {
+      let total = accumulatedVisibleMs;
+      if (visibleSince !== null) {
+        total += Math.max(0, Date.now() - visibleSince);
+      }
+      return total;
+    }
+
+    function getTotalVisibleSeconds() {
+      return Math.round((consumedVisibleMs + getPendingVisibleMs()) / 1000);
+    }
+
     function consumeEngagementTime() {
       const now = Date.now();
       let total = accumulatedVisibleMs;
@@ -87,6 +101,7 @@
         visibleSince = doc.visibilityState === "hidden" ? null : now;
       }
       accumulatedVisibleMs = 0;
+      consumedVisibleMs += total;
       return total;
     }
 
@@ -359,6 +374,42 @@
 
     doc.addEventListener("scroll", handleScroll, { passive: true });
 
+    const proseEl = doc.getElementById("prose-content");
+    if (proseEl && typeof IntersectionObserver === "function") {
+      const endSentinel = doc.createElement("span");
+      endSentinel.setAttribute("aria-hidden", "true");
+      endSentinel.style.cssText = "display:block;height:1px;pointer-events:none;";
+      proseEl.appendChild(endSentinel);
+
+      let readEndSent = false;
+      const readObserver = new IntersectionObserver(function (entries) {
+        if (readEndSent) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            readEndSent = true;
+            readObserver.disconnect();
+            const readSeconds = getTotalVisibleSeconds();
+            sendEvent("article_read_end", {
+              "epn.read_seconds": readSeconds,
+              "ep.read_quality": readSeconds >= 15 ? "engaged" : "skim"
+            });
+            break;
+          }
+        }
+      }, { threshold: 0 });
+      readObserver.observe(endSentinel);
+    }
+
+    function getLinkArea(element) {
+      if (element.closest("#inline-toc, #sidebar-nav, #drawer-nav")) return "toc";
+      if (element.closest("#prose-content")) return "article";
+      if (element.closest(".terminal-section-nav")) return "pagination";
+      if (element.closest(".guide-tree")) return "guide";
+      if (element.closest(".terminal-tags")) return "tag";
+      if (element.closest("header, nav")) return "nav";
+      return "other";
+    }
+
     doc.addEventListener("click", function (event) {
       if (!(event.target instanceof Element)) return;
       const element = event.target.closest("a");
@@ -386,6 +437,22 @@
           "ep.link_text": linkText || undefined,
           "ep.link_url": url,
           "ep.outbound": "true"
+        });
+      } else if (url !== "#") {
+        let targetUrl;
+        try {
+          targetUrl = new URL(element.href, docLoc.href);
+        } catch (e) {
+          return;
+        }
+        if (targetUrl.protocol !== "http:" && targetUrl.protocol !== "https:") return;
+        const isSamePageAnchor =
+          url.startsWith("#") ||
+          (targetUrl.pathname === docLoc.pathname && targetUrl.search === docLoc.search && targetUrl.hash);
+        sendEvent("internal_click", {
+          "ep.link_area": getLinkArea(element),
+          "ep.link_text": linkText || undefined,
+          "ep.link_url": isSamePageAnchor ? targetUrl.hash : (targetUrl.pathname + targetUrl.search)
         });
       }
     }, true);
