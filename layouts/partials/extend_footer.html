@@ -1,5 +1,30 @@
 {{- if and .IsPage (eq .Section "posts") }}
 <script>
-(function(){var loaded=false;function loadAds(){if(loaded)return;loaded=true;['scroll','pointerdown','keydown','touchstart'].forEach(function(e){window.removeEventListener(e,loadAds);});var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4739645989170648';document.head.appendChild(s);}['scroll','pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,loadAds,{once:true,passive:true});});})();
+(function(){
+  if(navigator.connection&&navigator.connection.saveData)return;
+  var loaded=false;
+  function inject(){
+    var s=document.createElement('script');
+    s.async=true;
+    s.crossOrigin='anonymous';
+    s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4739645989170648';
+    document.head.appendChild(s);
+  }
+  function loadAds(){
+    if(loaded)return;
+    loaded=true;
+    window.removeEventListener('scroll',onScroll);
+    if('requestIdleCallback' in window){
+      requestIdleCallback(inject,{timeout:3000});
+    }else{
+      setTimeout(inject,1500);
+    }
+  }
+  function onScroll(){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    if(max<=0||window.scrollY>=Math.min(600,max*0.35))loadAds();
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+})();
 </script>
 {{- end }}

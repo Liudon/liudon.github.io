@@ -460,12 +460,76 @@ async function applyPlan(planFile, pushEpochSec) {
   writeSummary(summaryLines);
 }
 
+async function runScheduledWarmup(siteDir, dryRun = false) {
+  const indexPath = path.join(siteDir, "index.html");
+  if (!existsSync(indexPath)) {
+    throw new Error(`index.html not found in ${siteDir}`);
+  }
+  const indexHtml = readFileSync(indexPath, "utf8");
+  const urls = [];
+  const seen = new Set();
+  const addUrl = (urlPath) => {
+    if (urls.length >= MAX_WARMUP_URLS) return;
+    const normalized = urlPath.startsWith("/") ? urlPath : "/" + urlPath;
+    const full = SITE_ORIGIN + normalized;
+    if (!seen.has(full)) {
+      seen.add(full);
+      urls.push(full);
+    }
+  };
+
+  // 1. Core entry pages
+  addUrl("/");
+  for (const rel of ["posts/index.html", "guides/index.html", "links/index.html", "en/index.html", "en/posts/index.html"]) {
+    if (existsSync(path.join(siteDir, rel))) {
+      addUrl(rel === "index.html" ? "/" : "/" + rel.slice(0, -"index.html".length));
+    }
+  }
+
+  // 2. Current fingerprinted CSS & JS from index.html
+  for (const match of indexHtml.matchAll(/(?:href|src)=["']?\.?\/((?:css|js)\/site\.min\.[0-9a-f]{16,}\.(?:css|js))["'\s>]/g)) {
+    addUrl(match[1]);
+  }
+
+  // 3. Latest posts linked on the homepage
+  for (const match of indexHtml.matchAll(/href=["']?\.?\/(posts\/[^/"'\s>]+\/)["'\s>]/g)) {
+    addUrl(match[1]);
+  }
+
+  console.log(`Prepared ${urls.length} URLs for scheduled warmup:\n` + urls.map((u) => `  - ${u}`).join("\n"));
+
+  const secretId = process.env.TENCENT_SECRET_ID || "";
+  const secretKey = process.env.TENCENT_SECRET_KEY || "";
+  if (dryRun || !secretId || !secretKey) {
+    console.log(dryRun ? "Dry-run mode; skipping PushUrlsCache." : "TENCENT_SECRET_ID / TENCENT_SECRET_KEY not set; skipping PushUrlsCache.");
+    return;
+  }
+
+  const resp = await callTencentCdn("PushUrlsCache", { Urls: urls }, secretId, secretKey);
+  console.log(`PushUrlsCache OK (${urls.length} URLs), TaskId=${resp.TaskId}`);
+  writeSummary([
+    "",
+    "## Tencent Cloud CDN scheduled warmup",
+    "",
+    `- Warmup: \`PushUrlsCache\` (${urls.length} URLs, TaskId: \`${resp.TaskId}\`)`,
+    "",
+    `<details><summary>Warmed-up URLs (${urls.length})</summary>`,
+    "",
+    ...urls.map((u) => `- ${u}`),
+    "",
+    "</details>",
+    "",
+  ]);
+}
+
 const [cmd, arg1, arg2] = process.argv.slice(2);
 if (cmd === "diff") {
   computeDiffPlan(arg1 || "public", arg2 || "/tmp/tencent-cdn-plan.json");
 } else if (cmd === "apply") {
   await applyPlan(arg1 || "/tmp/tencent-cdn-plan.json", Number(arg2 || 0));
+} else if (cmd === "warmup") {
+  await runScheduledWarmup(arg1 || "public", arg2 === "--dry-run");
 } else {
-  console.error("Usage: node tencent-cdn-sync.mjs <diff|apply> ...");
+  console.error("Usage: node tencent-cdn-sync.mjs <diff|apply|warmup> ...");
   process.exit(1);
 }

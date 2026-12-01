@@ -1,0 +1,43 @@
+name: CDN Warmup
+
+on:
+  schedule:
+    # Warm core pages and assets every 12h (HTML s-maxage is 24h)
+    - cron: "23 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cdn-warmup
+  cancel-in-progress: true
+
+jobs:
+  warmup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code branch (scripts)
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            .github/scripts/cdn
+
+      - name: Checkout master branch (deployed site)
+        uses: actions/checkout@v6
+        with:
+          ref: master
+          path: site
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Warm up Tencent Cloud CDN
+        env:
+          TENCENT_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
+          TENCENT_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
+        run: node .github/scripts/cdn/tencent-cdn-sync.mjs warmup site
