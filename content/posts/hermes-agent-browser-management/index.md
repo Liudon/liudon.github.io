@@ -109,7 +109,7 @@ Hermes 的 Docker 镜像在构建阶段就准备了 Chromium，并把实际位�
 
 Chromium 自身会在 profile 目录中维护 `SingletonLock`，其中可能包含主机名与 PID。容器重建后，主机名和 PID 命名空间都可能发生变化，不能简单地读取一个 PID、发现本进程看不到，就认定对方已经死亡。
 
-Hermes 的处理思路是：**先判断已有浏览器是否仍然可用；能安全连接就复用，不能确认时宁愿拒绝覆盖。** 它会结合 `SingletonLock`、进程信息和 CDP 端点判断。对于有充分证据的陈旧锁，可以进行清理；对于无法验证归属的跨环境残留，则保持保守。
+Hermes 的处理思路是：**先判断已有浏览器是否仍然可用；能安全连接就复用，不能确认时宁愿拒绝覆盖。** 它会结合 `SingletonLock`、进程信息和 CDP 端点判断。对于有充分证据的陈旧锁，可以进行清理；对于无法验证归属的跨环境残留，则保持保守（实际升级重建容器时如果遇到跨容器 `SingletonLock` 残留导致无法启动的问题，排查与修复方案见[《Hermes Agent 容器重建后，Chromium 为什么无法启动？》](/posts/hermes-agent-chromium-singleton-lock/)）。
 
 ### 多个进程如何共享一个 Chromium
 
