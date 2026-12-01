@@ -388,26 +388,20 @@
           if (entry.isIntersecting) {
             readEndSent = true;
             readObserver.disconnect();
+            if (!initialViewSent) sendInitialPageView();
             const readSeconds = getTotalVisibleSeconds();
+            const isEngaged = readSeconds >= 15;
             sendEvent("article_read_end", {
               "epn.read_seconds": readSeconds,
-              "ep.read_quality": readSeconds >= 15 ? "engaged" : "skim"
+              "ep.read_quality": isEngaged ? "engaged" : "skim",
+              "epn.read_complete": 1,
+              "epn.read_engaged": isEngaged ? 1 : 0
             });
             break;
           }
         }
       }, { threshold: 0 });
       readObserver.observe(endSentinel);
-    }
-
-    function getLinkArea(element) {
-      if (element.closest("#inline-toc, #sidebar-nav, #drawer-nav")) return "toc";
-      if (element.closest("#prose-content")) return "article";
-      if (element.closest(".terminal-section-nav")) return "pagination";
-      if (element.closest(".guide-tree")) return "guide";
-      if (element.closest(".terminal-tags")) return "tag";
-      if (element.closest("header, nav")) return "nav";
-      return "other";
     }
 
     doc.addEventListener("click", function (event) {
@@ -437,22 +431,6 @@
           "ep.link_text": linkText || undefined,
           "ep.link_url": url,
           "ep.outbound": "true"
-        });
-      } else if (url !== "#") {
-        let targetUrl;
-        try {
-          targetUrl = new URL(element.href, docLoc.href);
-        } catch (e) {
-          return;
-        }
-        if (targetUrl.protocol !== "http:" && targetUrl.protocol !== "https:") return;
-        const isSamePageAnchor =
-          url.startsWith("#") ||
-          (targetUrl.pathname === docLoc.pathname && targetUrl.search === docLoc.search && targetUrl.hash);
-        sendEvent("internal_click", {
-          "ep.link_area": getLinkArea(element),
-          "ep.link_text": linkText || undefined,
-          "ep.link_url": isSamePageAnchor ? targetUrl.hash : (targetUrl.pathname + targetUrl.search)
         });
       }
     }, true);
