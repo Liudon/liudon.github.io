@@ -1,7 +1,11 @@
 {
   "version": 2,
-  "total": 148,
+  "total": 149,
   "months": [
+    {
+      "month": "2026-12",
+      "count": 1
+    },
     {
       "month": "2026-11",
       "count": 52
