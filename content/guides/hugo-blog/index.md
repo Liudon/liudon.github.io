@@ -18,6 +18,7 @@ tree:
       - /posts/Use AVIF to Optimize Images on Hugo
       - /posts/blog-performance-optimization
       - /posts/hugo-blog-prefetch-practice
+      - /posts/hugo-blog-caching-and-cdn-sync
 
   - name: "部署与访问"
     posts:

@@ -142,3 +142,7 @@ async function readRequest(request, url) {
 ![优化后的访问](result.png)
 
 有了国内CDN的加持，平均耗时优化到1s左右了。
+
+---
+
+> 后续实践：接入双线路后，关于全链路分层缓存、`_headers` 配置踩坑以及腾讯云 CDN 自动刷新与定时预热，可以看[博客加速实践：全链路缓存与 CDN 智能刷新](/posts/hugo-blog-caching-and-cdn-sync/)。

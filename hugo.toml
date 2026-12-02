@@ -60,7 +60,7 @@ defaultContentLanguage = "zh-cn"
   minifyOutput = true
 
 [params]
-  description = "生活就是一个流动的过程."
+  description = "生活就是一个流动的过程。"
   keywords = ["流动", "博客", "liudon", "生活", "技术"]
   author = "Liudon"
   og_image = "og-default.png"

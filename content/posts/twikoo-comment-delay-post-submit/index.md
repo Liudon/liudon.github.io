@@ -120,7 +120,7 @@ Sep 28, 10:22:46 PM: b7f786b9 Duration: 199.77 ms	Memory Usage: 146 MB
 
 这个时候，我都准备要去测 Netlify 到 QQ 邮箱的 SMTP 链路耗时了。
 
-但马上想到上次折腾 [Twikoo 接入 Jev](/posts/twikoo-jev-spam-detection) 时，我记得说评论通知这个是属于 POST_SUBMIT 流程的，不应该阻塞评论请求呢。
+但马上想到上次折腾 [Twikoo 接入 Jev](/posts/twikoo-jev-spam-detection/) 时，我记得说评论通知这个是属于 POST_SUBMIT 流程的，不应该阻塞评论请求呢。
 
 **POST_SUBMIT 不是异步的吗？**
 

@@ -18,7 +18,7 @@ keywords:
   - "Gecko"
 ---
 
-上一篇介绍了自己做的 [Mac 录制工具 Gecko](/posts/gecko-macos-app-recorder)。我希望它不仅能录制一个窗口，还能在录制时切到其他桌面，继续做自己的事情。
+上一篇介绍了自己做的 [Mac 录制工具 Gecko](/posts/gecko-macos-app-recorder/)。我希望它不仅能录制一个窗口，还能在录制时切到其他桌面，继续做自己的事情。
 
 听起来没什么特别，实际做下来，最难解决的恰恰是这一点。
 
@@ -128,4 +128,4 @@ Gecko 使用 ScreenCaptureKit 采集指定窗口。最初测试时，目标窗�
 
 一个原本只为方便测试而做的倒计时浮层，最后竟然成了解决问题的线索。
 
-关于 Pulse 的产品设计，请看下一篇 [《从实验到实际录制：Gecko 的 Pulse 设计》](/posts/gecko-adaptive-pulse-design)。
+关于 Pulse 的产品设计，请看下一篇 [《从实验到实际录制：Gecko 的 Pulse 设计》](/posts/gecko-adaptive-pulse-design/)。
