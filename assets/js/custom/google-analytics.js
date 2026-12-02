@@ -519,6 +519,9 @@
               "epn.read_complete": 1,
               "epn.read_engaged": isEngaged ? 1 : 0
             });
+            if (isEngaged) {
+              sendEvent("article_read_engaged");
+            }
             break;
           }
         }
