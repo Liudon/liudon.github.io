@@ -357,7 +357,6 @@ jobs:
       - name: Sync to domestic VPS origin
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         id: vps-sync
-        continue-on-error: true
         env:
           ORIGIN_VPS_HOST: ${{ secrets.ORIGIN_VPS_HOST }}
           ORIGIN_VPS_PORT: ${{ secrets.ORIGIN_VPS_PORT }}
