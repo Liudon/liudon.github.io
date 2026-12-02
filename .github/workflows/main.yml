@@ -354,6 +354,45 @@ jobs:
         id: push-timestamp
         run: echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
 
+      - name: Sync to domestic VPS origin
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          ORIGIN_VPS_HOST: ${{ secrets.ORIGIN_VPS_HOST }}
+          ORIGIN_VPS_PORT: ${{ secrets.ORIGIN_VPS_PORT }}
+          ORIGIN_VPS_USER: ${{ secrets.ORIGIN_VPS_USER }}
+          ORIGIN_VPS_SSH_KEY: ${{ secrets.ORIGIN_VPS_SSH_KEY }}
+          ORIGIN_VPS_PATH: ${{ secrets.ORIGIN_VPS_PATH }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$ORIGIN_VPS_HOST" || -z "$ORIGIN_VPS_USER" || -z "$ORIGIN_VPS_SSH_KEY" || -z "$ORIGIN_VPS_PATH" ]]; then
+            echo "Domestic VPS origin secrets not configured; skipping rsync."
+            exit 0
+          fi
+
+          PORT="${ORIGIN_VPS_PORT:-22}"
+          TARGET_PATH="${ORIGIN_VPS_PATH%/}"
+          KEY_FILE="${RUNNER_TEMP}/origin_vps_key"
+          trap 'rm -f "$KEY_FILE"' EXIT
+
+          printf '%s\n' "$ORIGIN_VPS_SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          rsync -rcz --delete --delay-updates --stats --timeout=30 \
+            --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
+            --exclude='functions/' --exclude='_headers' --exclude='_redirects' --exclude='CNAME' \
+            -e "ssh -i $KEY_FILE -p $PORT -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15" \
+            public/ "${ORIGIN_VPS_USER}@${ORIGIN_VPS_HOST}:${TARGET_PATH}/"
+
+          {
+            echo "## Domestic VPS origin sync"
+            echo
+            echo "- Target: \`${ORIGIN_VPS_USER}@${ORIGIN_VPS_HOST}:${TARGET_PATH}/\`"
+            echo "- Status: synced"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Easyindex
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
