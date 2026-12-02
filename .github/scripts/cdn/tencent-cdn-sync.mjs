@@ -372,6 +372,17 @@ async function applyPlan(planFile, pushEpochSec) {
     return;
   }
 
+  if (process.env.CDN_ORIGIN_SKIP === "1") {
+    console.warn("Domestic VPS origin sync failed; skipping Tencent Cloud CDN purge and warmup.");
+    writeSummary([
+      "",
+      "## Tencent Cloud CDN sync",
+      "",
+      "- Status: skipped (domestic VPS origin sync failed)",
+    ]);
+    return;
+  }
+
   const plan = JSON.parse(readFileSync(planFile, "utf8"));
   if (plan.purgeMode === "none" && (!plan.warmupUrls || plan.warmupUrls.length === 0)) {
     console.log("No site content changes detected; skipping Tencent Cloud CDN purge and warmup.");
@@ -384,7 +395,11 @@ async function applyPlan(planFile, pushEpochSec) {
     return;
   }
 
-  await waitForOriginReady(plan, pushEpochSec);
+  if (process.env.CDN_ORIGIN_READY === "1") {
+    console.log("Domestic VPS origin already synced; skipping Cloudflare Pages propagation wait.");
+  } else {
+    await waitForOriginReady(plan, pushEpochSec);
+  }
 
   const summaryLines = [
     "",

@@ -356,6 +356,7 @@ jobs:
 
       - name: Sync to domestic VPS origin
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        id: vps-sync
         continue-on-error: true
         env:
           ORIGIN_VPS_HOST: ${{ secrets.ORIGIN_VPS_HOST }}
@@ -368,9 +369,13 @@ jobs:
           set -euo pipefail
 
           if [[ -z "$ORIGIN_VPS_HOST" || -z "$ORIGIN_VPS_USER" || -z "$ORIGIN_VPS_SSH_KEY" || -z "$ORIGIN_VPS_PATH" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "synced=false" >> "$GITHUB_OUTPUT"
             echo "Domestic VPS origin secrets not configured; skipping rsync."
             exit 0
           fi
+
+          echo "configured=true" >> "$GITHUB_OUTPUT"
 
           PORT="${ORIGIN_VPS_PORT:-22}"
           TARGET_PATH="${ORIGIN_VPS_PATH%/}"
@@ -385,6 +390,8 @@ jobs:
             --exclude='functions/' --exclude='_headers' --exclude='_redirects' --exclude='CNAME' \
             -e "ssh -i $KEY_FILE -p $PORT -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15" \
             public/ "${ORIGIN_VPS_USER}@${ORIGIN_VPS_HOST}:${TARGET_PATH}/"
+
+          echo "synced=true" >> "$GITHUB_OUTPUT"
 
           {
             echo "## Domestic VPS origin sync"
@@ -1124,4 +1131,6 @@ jobs:
         env:
           TENCENT_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
           TENCENT_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
+          CDN_ORIGIN_READY: ${{ steps.vps-sync.outputs.synced == 'true' && '1' || '0' }}
+          CDN_ORIGIN_SKIP: ${{ steps.vps-sync.outputs.configured == 'true' && steps.vps-sync.outcome != 'success' && '1' || '0' }}
         run: node .github/scripts/cdn/tencent-cdn-sync.mjs apply "${RUNNER_TEMP}/tencent-cdn-plan.json" "${{ steps.push-timestamp.outputs.epoch || 0 }}"
