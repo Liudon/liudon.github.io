@@ -36,9 +36,9 @@
     "reduced_motion": "reduce"
   },
   "source": {
-    "snapshot_count": 153,
-    "latest_cid": "bafybeieflhnbw5fxfebg3ult6idtaryik5ska6fz3bpskotat5uijzasae",
-    "latest_deployed_at": "2026-12-01T15:09:36Z"
+    "snapshot_count": 154,
+    "latest_cid": "bafybeig73qrhjoztchbutk7jrjrdrit2fxknjbfzangky57s6cetgaabva",
+    "latest_deployed_at": "2026-12-02T02:40:28Z"
   },
   "playback_profile": {
     "version": 1,
@@ -588,8 +588,8 @@
       "deployed_at": "2026-12-01T06:26:58Z",
       "source_commit": "1139d6e3b8dd4631d805914ccb791f714a57b76d",
       "screenshot": "screenshots/playback/08a7ac1efef8673b9e822c78cfd916ad5c8a4be6448d874bdabba60f9a24e1f6.webp",
-      "unchanged_deployments": 3,
-      "same_until": "2026-12-01T15:09:36Z",
+      "unchanged_deployments": 4,
+      "same_until": "2026-12-02T02:40:28Z",
       "width": 960,
       "height": 967,
       "bytes": 27896
