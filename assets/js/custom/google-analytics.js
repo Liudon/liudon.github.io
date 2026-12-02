@@ -18,6 +18,8 @@
   };
 
   function init() {
+    if (document.querySelector(".terminal-guide--404")) return;
+
     const debug = false;
     const pageId = Math.floor(Math.random() * 1000000000) + 1;
     const pageStartTime = Date.now();
@@ -70,6 +72,22 @@
       return fields.join("&");
     };
 
+    function getNormalizedPathname() {
+      const pathname = docLoc.pathname || "/";
+      if (pathname.endsWith("/")) return pathname;
+      const canonicalEl = doc.querySelector('link[rel="canonical"][href]');
+      if (canonicalEl) {
+        try {
+          const canonicalPath = new URL(canonicalEl.href, docLoc.origin).pathname;
+          if (canonicalPath.toLowerCase() === (pathname + "/").toLowerCase()) {
+            return canonicalPath;
+          }
+        } catch (e) {}
+      }
+      return /\.(html?|xml|json|txt)$/i.test(pathname) ? pathname : pathname + "/";
+    }
+
+    const normalizedPathname = getNormalizedPathname();
     const searchString = docLoc.search;
     const searchParams = new URLSearchParams(searchString);
     const getUtm = (key) => searchParams.get("utm_" + key);
@@ -124,11 +142,26 @@
         lStor.setItem("_ga_sid", String(sessionId));
         lStor.setItem("_ga_sct", String(sessionCount));
         lStor.setItem("_ga_hits", "0");
+        lStor.setItem("_ga_views", "0");
+        lStor.setItem("_ga_et", "0");
       }
 
       lStor.setItem("_ga_last", String(now));
       const hits = Number(lStor.getItem("_ga_hits") || 0) + 1;
       lStor.setItem("_ga_hits", String(hits));
+
+      const sessionViews = Number(lStor.getItem("_ga_views") || 0) + (isInitial ? 1 : 0);
+      if (isInitial) {
+        lStor.setItem("_ga_views", String(sessionViews));
+      }
+
+      const sessionEngagementMs = Number(lStor.getItem("_ga_et") || 0) + engagementTime;
+      lStor.setItem("_ga_et", String(sessionEngagementMs));
+
+      const isEngagedSession =
+        sessionViews >= 2 ||
+        sessionEngagementMs >= 10000 ||
+        consumedVisibleMs >= 10000;
 
       const utmSource = getUtm("source");
       const utmMedium = getUtm("medium");
@@ -155,10 +188,10 @@
           ul: nav.language ? nav.language.toLowerCase() : undefined,
           cid: clientId(),
           _fv: firstVisit,
-          dl: docLoc.origin + docLoc.pathname + searchString,
+          dl: docLoc.origin + normalizedPathname + searchString,
           dt: doc.title || undefined,
           dr: doc.referrer || undefined,
-          seg: hits > 1 || Date.now() - pageStartTime > 10000 ? "1" : undefined,
+          seg: isEngagedSession ? "1" : undefined,
           _s: hits,
           sid: sessionId,
           sct: sessionCount,
