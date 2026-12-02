@@ -21,10 +21,10 @@
     if (document.querySelector(".terminal-guide--404")) return;
 
     const debug = false;
+    const IDLE_TIMEOUT_MS = 180000;
+    const ACTIVITY_THROTTLE_MS = 1000;
     const pageId = Math.floor(Math.random() * 1000000000) + 1;
     const pageStartTime = Date.now();
-    let visibleSince = document.visibilityState === "hidden" ? null : pageStartTime;
-    let accumulatedVisibleMs = 0;
     let rafPending = false;
     let initialViewSent = false;
 
@@ -97,14 +97,97 @@
     const searchTerm = searchKey ? searchParams.get(searchKey) : undefined;
     const isSearch = Boolean(searchTerm);
 
+    let isWindowFocused = typeof doc.hasFocus === "function" ? doc.hasFocus() : true;
+    let lastActivityAt = pageStartTime;
+    let isIdle = false;
+    let idleTimer = null;
+    let accumulatedVisibleMs = 0;
     let consumedVisibleMs = 0;
 
-    function getPendingVisibleMs() {
-      let total = accumulatedVisibleMs;
-      if (visibleSince !== null) {
-        total += Math.max(0, Date.now() - visibleSince);
+    function isPageActive() {
+      return doc.visibilityState !== "hidden" && isWindowFocused && !isIdle;
+    }
+
+    let activeSince = isPageActive() ? pageStartTime : null;
+
+    function getActiveDeltaMs(now) {
+      if (activeSince === null) return 0;
+      const effectiveEnd = Math.min(now, lastActivityAt + IDLE_TIMEOUT_MS);
+      return Math.max(0, effectiveEnd - activeSince);
+    }
+
+    function clearIdleTimer() {
+      if (idleTimer !== null) {
+        window.clearTimeout(idleTimer);
+        idleTimer = null;
       }
-      return total;
+    }
+
+    function pauseEngagement(now) {
+      const ts = now !== undefined ? now : Date.now();
+      if (activeSince !== null) {
+        accumulatedVisibleMs += getActiveDeltaMs(ts);
+        activeSince = null;
+      }
+      clearIdleTimer();
+    }
+
+    function scheduleIdleTimer() {
+      clearIdleTimer();
+      if (!isPageActive()) return;
+      const remaining = Math.max(0, lastActivityAt + IDLE_TIMEOUT_MS - Date.now());
+      idleTimer = window.setTimeout(function () {
+        idleTimer = null;
+        pauseEngagement();
+        isIdle = true;
+      }, remaining);
+    }
+
+    function resumeEngagement(now) {
+      const ts = now !== undefined ? now : Date.now();
+      if (activeSince !== null && ts - lastActivityAt >= IDLE_TIMEOUT_MS) {
+        pauseEngagement(ts);
+      }
+      lastActivityAt = ts;
+      isIdle = false;
+      if (isPageActive()) {
+        if (activeSince === null) {
+          activeSince = ts;
+        }
+        scheduleIdleTimer();
+      }
+    }
+
+    function markActivity(canFocus) {
+      if (doc.visibilityState === "hidden") return;
+      if (canFocus) {
+        isWindowFocused = true;
+      } else if (!isWindowFocused) {
+        if (typeof doc.hasFocus === "function" && doc.hasFocus()) {
+          isWindowFocused = true;
+        } else {
+          return;
+        }
+      }
+      const now = Date.now();
+      if (activeSince !== null && now - lastActivityAt >= IDLE_TIMEOUT_MS) {
+        pauseEngagement(now);
+      }
+      if (now - lastActivityAt < ACTIVITY_THROTTLE_MS && !isIdle && activeSince !== null) {
+        return;
+      }
+      lastActivityAt = now;
+      isIdle = false;
+      if (activeSince === null) {
+        activeSince = now;
+      }
+      scheduleIdleTimer();
+    }
+
+    scheduleIdleTimer();
+
+    function getPendingVisibleMs() {
+      return accumulatedVisibleMs + getActiveDeltaMs(Date.now());
     }
 
     function getTotalVisibleSeconds() {
@@ -114,9 +197,15 @@
     function consumeEngagementTime() {
       const now = Date.now();
       let total = accumulatedVisibleMs;
-      if (visibleSince !== null) {
-        total += Math.max(0, now - visibleSince);
-        visibleSince = doc.visibilityState === "hidden" ? null : now;
+      if (activeSince !== null) {
+        total += getActiveDeltaMs(now);
+        if (now >= lastActivityAt + IDLE_TIMEOUT_MS) {
+          activeSince = null;
+          isIdle = true;
+          clearIdleTimer();
+        } else {
+          activeSince = isPageActive() ? now : null;
+        }
       }
       accumulatedVisibleMs = 0;
       consumedVisibleMs += total;
@@ -502,14 +591,29 @@
     function flushOnExit() {
       if (!initialViewSent) sendInitialPageView();
       flushWebVitals();
-      if (visibleSince !== null) {
-        accumulatedVisibleMs += Math.max(0, Date.now() - visibleSince);
-        visibleSince = null;
-      }
+      pauseEngagement();
       if (accumulatedVisibleMs > 0) {
         sendEvent("user_engagement");
       }
     }
+
+    const onFocusActivity = function () { markActivity(true); };
+    const onPassiveActivity = function () { markActivity(false); };
+    doc.addEventListener("pointerdown", onFocusActivity, { passive: true });
+    doc.addEventListener("keydown", onFocusActivity, { passive: true });
+    doc.addEventListener("touchstart", onFocusActivity, { passive: true });
+    doc.addEventListener("scroll", onPassiveActivity, { passive: true });
+    doc.addEventListener("mousemove", onPassiveActivity, { passive: true });
+
+    window.addEventListener("blur", function () {
+      isWindowFocused = false;
+      pauseEngagement();
+    });
+
+    window.addEventListener("focus", function () {
+      isWindowFocused = true;
+      resumeEngagement();
+    });
 
     doc.addEventListener("visibilitychange", function () {
       if (doc.visibilityState === "hidden") {
@@ -518,7 +622,10 @@
         }
         flushOnExit();
       } else {
-        visibleSince = Date.now();
+        if (typeof doc.hasFocus === "function") {
+          isWindowFocused = doc.hasFocus();
+        }
+        resumeEngagement();
       }
     });
 
