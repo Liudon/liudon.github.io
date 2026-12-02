@@ -529,6 +529,204 @@
       readObserver.observe(endSentinel);
     }
 
+    const commentsWrap = doc.getElementById("comments");
+    const commentsContainer = doc.getElementById("twikoo-container");
+    const commentsEnvId = commentsWrap && commentsWrap.dataset ? commentsWrap.dataset.envId : "";
+    if (commentsWrap && commentsContainer && commentsEnvId) {
+      const getDurationBucket = (ms) => {
+        if (ms < 1000) return "<1s";
+        if (ms < 3000) return "1-3s";
+        if (ms < 10000) return "3-10s";
+        return ">10s";
+      };
+
+      const normalizeErrorReason = (raw) => {
+        if (raw === undefined || raw === null) return "";
+        return String(raw).replace(/\s+/g, " ").trim().substring(0, 80);
+      };
+
+      const normalizeEndpointUrl = (rawUrl) => {
+        try {
+          const parsedUrl = new URL(rawUrl, docLoc.href);
+          return parsedUrl.origin + parsedUrl.pathname.replace(/\/+$/, "");
+        } catch (e) {
+          return "";
+        }
+      };
+
+      const twikooEndpoint = normalizeEndpointUrl(commentsEnvId);
+      let commentsLoadSent = false;
+      let commentFocusSent = false;
+      let commentsStatusObserver = null;
+
+      function emitCommentsLoad(status, durationMs, errorReason) {
+        if (commentsLoadSent) return;
+        commentsLoadSent = true;
+        if (commentsStatusObserver) {
+          commentsStatusObserver.disconnect();
+          commentsStatusObserver = null;
+        }
+        if (!initialViewSent) sendInitialPageView();
+        const params = { "ep.status": status };
+        if (durationMs !== undefined) {
+          params["epn.duration_ms"] = durationMs;
+          params["ep.duration_bucket"] = getDurationBucket(durationMs);
+        }
+        if (errorReason) {
+          params["ep.error_reason"] = errorReason;
+        }
+        sendEvent("comments_load", params);
+      }
+
+      const commentsStatusEl = doc.getElementById("comments-status");
+      if (commentsStatusEl) {
+        const checkCommentsStatusError = () => {
+          if (commentsStatusEl.classList && commentsStatusEl.classList.contains("terminal-comments__status--error")) {
+            emitCommentsLoad("error", undefined, "script_or_init_error");
+          }
+        };
+        checkCommentsStatusError();
+        if (!commentsLoadSent && typeof MutationObserver === "function") {
+          commentsStatusObserver = new MutationObserver(checkCommentsStatusError);
+          commentsStatusObserver.observe(commentsStatusEl, {
+            attributes: true,
+            attributeFilter: ["class"]
+          });
+        }
+      }
+
+      commentsContainer.addEventListener("focusin", function (event) {
+        if (commentFocusSent || !(event.target instanceof Element)) return;
+        if (
+          !event.target.matches(
+            "textarea, input[type='text'], input[type='email'], input[type='url'], input:not([type])"
+          )
+        ) {
+          return;
+        }
+        if (event.target.closest(".tk-admin-container")) return;
+        commentFocusSent = true;
+        if (!initialViewSent) sendInitialPageView();
+        sendEvent("comment_focus");
+      });
+
+      if (twikooEndpoint && typeof window.XMLHttpRequest === "function") {
+        const xhrProto = window.XMLHttpRequest.prototype;
+        if (!xhrProto.__gaTwikooWrapped) {
+          xhrProto.__gaTwikooWrapped = true;
+          const origOpen = xhrProto.open;
+          const origSend = xhrProto.send;
+
+          xhrProto.open = function (method, url) {
+            try {
+              this.__gaTwikooTarget =
+                String(method || "").toUpperCase() === "POST" &&
+                normalizeEndpointUrl(url) === twikooEndpoint;
+            } catch (e) {
+              this.__gaTwikooTarget = false;
+            }
+            return origOpen.apply(this, arguments);
+          };
+
+          xhrProto.send = function (body) {
+            try {
+              if (
+                this.__gaTwikooTarget &&
+                typeof body === "string" &&
+                (body.indexOf('"COMMENT_SUBMIT"') !== -1 ||
+                  (!commentsLoadSent && body.indexOf('"COMMENT_GET"') !== -1))
+              ) {
+                const payload = JSON.parse(body);
+                const twikooEvent = payload && payload.event;
+                if (
+                  twikooEvent === "COMMENT_SUBMIT" ||
+                  (twikooEvent === "COMMENT_GET" && !commentsLoadSent)
+                ) {
+                  const xhr = this;
+                  const startedAt =
+                    typeof performance !== "undefined" ? performance.now() : Date.now();
+                  let failureKind = "";
+
+                  xhr.addEventListener(
+                    "timeout",
+                    function () {
+                      failureKind = "timeout";
+                    },
+                    { once: true }
+                  );
+                  xhr.addEventListener(
+                    "abort",
+                    function () {
+                      failureKind = "aborted";
+                    },
+                    { once: true }
+                  );
+                  xhr.addEventListener(
+                    "loadend",
+                    function () {
+                      try {
+                        const endedAt =
+                          typeof performance !== "undefined" ? performance.now() : Date.now();
+                        const durationMs = Math.max(0, Math.round(endedAt - startedAt));
+                        let status = "error";
+                        let errorReason = "";
+
+                        if (xhr.status === 200) {
+                          let data = null;
+                          try {
+                            data = JSON.parse(xhr.responseText);
+                          } catch (e) {
+                            errorReason = "invalid_json";
+                          }
+                          if (!errorReason) {
+                            if (twikooEvent === "COMMENT_SUBMIT") {
+                              if (data && data.id) {
+                                status = "success";
+                              } else {
+                                errorReason =
+                                  normalizeErrorReason(data && data.message) || "submit_rejected";
+                              }
+                            } else {
+                              if (data && !data.message && data.data !== undefined) {
+                                status = "success";
+                              } else {
+                                errorReason =
+                                  normalizeErrorReason(data && data.message) || "load_failed";
+                              }
+                            }
+                          }
+                        } else {
+                          errorReason =
+                            failureKind || (xhr.status ? "http_" + xhr.status : "network_error");
+                        }
+
+                        if (twikooEvent === "COMMENT_GET") {
+                          emitCommentsLoad(status, durationMs, errorReason);
+                        } else {
+                          if (!initialViewSent) sendInitialPageView();
+                          const params = {
+                            "ep.status": status,
+                            "epn.duration_ms": durationMs,
+                            "ep.duration_bucket": getDurationBucket(durationMs)
+                          };
+                          if (errorReason) {
+                            params["ep.error_reason"] = errorReason;
+                          }
+                          sendEvent("comment_submit", params);
+                        }
+                      } catch (e) {}
+                    },
+                    { once: true }
+                  );
+                }
+              }
+            } catch (e) {}
+            return origSend.apply(this, arguments);
+          };
+        }
+      }
+    }
+
     doc.addEventListener("click", function (event) {
       if (!(event.target instanceof Element)) return;
       const element = event.target.closest("a");
