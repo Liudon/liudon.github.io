@@ -610,6 +610,77 @@
         sendEvent("comment_focus");
       });
 
+      function parseTrackedTwikooEvent(body) {
+        if (typeof body !== "string") return null;
+        if (
+          body.indexOf('"COMMENT_SUBMIT"') === -1 &&
+          (commentsLoadSent || body.indexOf('"COMMENT_GET"') === -1)
+        ) {
+          return null;
+        }
+        try {
+          const payload = JSON.parse(body);
+          const twikooEvent = payload && payload.event;
+          if (
+            twikooEvent === "COMMENT_SUBMIT" ||
+            (twikooEvent === "COMMENT_GET" && !commentsLoadSent)
+          ) {
+            return twikooEvent;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function handleTwikooResponse(twikooEvent, startedAt, httpStatus, responseText, failureKind) {
+        try {
+          const endedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+          const durationMs = Math.max(0, Math.round(endedAt - startedAt));
+          let status = "error";
+          let errorReason = "";
+
+          if (httpStatus === 200) {
+            let data = null;
+            try {
+              data = JSON.parse(responseText);
+            } catch (e) {
+              errorReason = "invalid_json";
+            }
+            if (!errorReason) {
+              if (twikooEvent === "COMMENT_SUBMIT") {
+                if (data && data.id) {
+                  status = "success";
+                } else {
+                  errorReason = normalizeErrorReason(data && data.message) || "submit_rejected";
+                }
+              } else {
+                if (data && !data.message && data.data !== undefined) {
+                  status = "success";
+                } else {
+                  errorReason = normalizeErrorReason(data && data.message) || "load_failed";
+                }
+              }
+            }
+          } else {
+            errorReason = failureKind || (httpStatus ? "http_" + httpStatus : "network_error");
+          }
+
+          if (twikooEvent === "COMMENT_GET") {
+            emitCommentsLoad(status, durationMs, errorReason);
+          } else {
+            if (!initialViewSent) sendInitialPageView();
+            const params = {
+              "ep.status": status,
+              "epn.duration_ms": durationMs,
+              "ep.duration_bucket": getDurationBucket(durationMs)
+            };
+            if (errorReason) {
+              params["ep.error_reason"] = errorReason;
+            }
+            sendEvent("comment_submit", params);
+          }
+        } catch (e) {}
+      }
+
       if (twikooEndpoint && typeof window.XMLHttpRequest === "function") {
         const xhrProto = window.XMLHttpRequest.prototype;
         if (!xhrProto.__gaTwikooWrapped) {
@@ -630,100 +701,110 @@
 
           xhrProto.send = function (body) {
             try {
-              if (
-                this.__gaTwikooTarget &&
-                typeof body === "string" &&
-                (body.indexOf('"COMMENT_SUBMIT"') !== -1 ||
-                  (!commentsLoadSent && body.indexOf('"COMMENT_GET"') !== -1))
-              ) {
-                const payload = JSON.parse(body);
-                const twikooEvent = payload && payload.event;
-                if (
-                  twikooEvent === "COMMENT_SUBMIT" ||
-                  (twikooEvent === "COMMENT_GET" && !commentsLoadSent)
-                ) {
-                  const xhr = this;
-                  const startedAt =
-                    typeof performance !== "undefined" ? performance.now() : Date.now();
-                  let failureKind = "";
+              const twikooEvent = this.__gaTwikooTarget ? parseTrackedTwikooEvent(body) : null;
+              if (twikooEvent) {
+                const xhr = this;
+                const startedAt =
+                  typeof performance !== "undefined" ? performance.now() : Date.now();
+                let failureKind = "";
 
-                  xhr.addEventListener(
-                    "timeout",
-                    function () {
-                      failureKind = "timeout";
-                    },
-                    { once: true }
-                  );
-                  xhr.addEventListener(
-                    "abort",
-                    function () {
-                      failureKind = "aborted";
-                    },
-                    { once: true }
-                  );
-                  xhr.addEventListener(
-                    "loadend",
-                    function () {
-                      try {
-                        const endedAt =
-                          typeof performance !== "undefined" ? performance.now() : Date.now();
-                        const durationMs = Math.max(0, Math.round(endedAt - startedAt));
-                        let status = "error";
-                        let errorReason = "";
-
-                        if (xhr.status === 200) {
-                          let data = null;
-                          try {
-                            data = JSON.parse(xhr.responseText);
-                          } catch (e) {
-                            errorReason = "invalid_json";
-                          }
-                          if (!errorReason) {
-                            if (twikooEvent === "COMMENT_SUBMIT") {
-                              if (data && data.id) {
-                                status = "success";
-                              } else {
-                                errorReason =
-                                  normalizeErrorReason(data && data.message) || "submit_rejected";
-                              }
-                            } else {
-                              if (data && !data.message && data.data !== undefined) {
-                                status = "success";
-                              } else {
-                                errorReason =
-                                  normalizeErrorReason(data && data.message) || "load_failed";
-                              }
-                            }
-                          }
-                        } else {
-                          errorReason =
-                            failureKind || (xhr.status ? "http_" + xhr.status : "network_error");
-                        }
-
-                        if (twikooEvent === "COMMENT_GET") {
-                          emitCommentsLoad(status, durationMs, errorReason);
-                        } else {
-                          if (!initialViewSent) sendInitialPageView();
-                          const params = {
-                            "ep.status": status,
-                            "epn.duration_ms": durationMs,
-                            "ep.duration_bucket": getDurationBucket(durationMs)
-                          };
-                          if (errorReason) {
-                            params["ep.error_reason"] = errorReason;
-                          }
-                          sendEvent("comment_submit", params);
-                        }
-                      } catch (e) {}
-                    },
-                    { once: true }
-                  );
-                }
+                xhr.addEventListener(
+                  "timeout",
+                  function () {
+                    failureKind = "timeout";
+                  },
+                  { once: true }
+                );
+                xhr.addEventListener(
+                  "abort",
+                  function () {
+                    failureKind = "aborted";
+                  },
+                  { once: true }
+                );
+                xhr.addEventListener(
+                  "loadend",
+                  function () {
+                    handleTwikooResponse(
+                      twikooEvent,
+                      startedAt,
+                      xhr.status,
+                      xhr.responseText,
+                      failureKind
+                    );
+                  },
+                  { once: true }
+                );
               }
             } catch (e) {}
             return origSend.apply(this, arguments);
           };
         }
+      }
+
+      if (twikooEndpoint && typeof window.fetch === "function" && !window.fetch.__gaTwikooWrapped) {
+        const origFetch = window.fetch;
+        const wrappedFetch = function (input, init) {
+          let twikooEvent = null;
+          let startedAt = 0;
+          try {
+            const rawUrl = typeof input === "string" ? input : input && input.url;
+            const method =
+              (init && init.method) ||
+              (input && typeof input === "object" && input.method) ||
+              "GET";
+            if (
+              String(method).toUpperCase() === "POST" &&
+              normalizeEndpointUrl(rawUrl) === twikooEndpoint
+            ) {
+              twikooEvent = parseTrackedTwikooEvent(init && init.body);
+              if (twikooEvent) {
+                startedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+              }
+            }
+          } catch (e) {
+            twikooEvent = null;
+          }
+
+          const fetchPromise = origFetch.apply(this, arguments);
+          if (twikooEvent && fetchPromise && typeof fetchPromise.then === "function") {
+            fetchPromise.then(
+              function (response) {
+                try {
+                  if (response && typeof response.clone === "function") {
+                    response
+                      .clone()
+                      .text()
+                      .then(
+                        function (text) {
+                          handleTwikooResponse(twikooEvent, startedAt, response.status, text, "");
+                        },
+                        function () {
+                          handleTwikooResponse(twikooEvent, startedAt, response.status, "", "");
+                        }
+                      );
+                  } else {
+                    handleTwikooResponse(
+                      twikooEvent,
+                      startedAt,
+                      response ? response.status : 0,
+                      "",
+                      ""
+                    );
+                  }
+                } catch (e) {}
+              },
+              function (err) {
+                const failureKind =
+                  err && err.name === "AbortError" ? "aborted" : "network_error";
+                handleTwikooResponse(twikooEvent, startedAt, 0, "", failureKind);
+              }
+            );
+          }
+          return fetchPromise;
+        };
+        wrappedFetch.__gaTwikooWrapped = true;
+        window.fetch = wrappedFetch;
       }
     }
 
