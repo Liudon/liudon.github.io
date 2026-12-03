@@ -520,7 +520,7 @@
               "epn.read_engaged": isEngaged ? 1 : 0
             });
             if (isEngaged) {
-              sendEvent("article_read_engaged");
+              sendEvent("article_read_engaged", { _c: "1" });
             }
             break;
           }
