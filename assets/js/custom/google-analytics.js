@@ -559,6 +559,18 @@
       let commentFocusSent = false;
       let commentsStatusObserver = null;
 
+      function buildCommentEventParams(status, durationMs, errorReason) {
+        const params = { "ep.comment_status": status };
+        if (durationMs !== undefined) {
+          params["epn.comment_duration_ms"] = durationMs;
+          params["ep.comment_duration_bucket"] = getDurationBucket(durationMs);
+        }
+        if (errorReason) {
+          params["ep.comment_error_reason"] = errorReason;
+        }
+        return params;
+      }
+
       function emitCommentsLoad(status, durationMs, errorReason) {
         if (commentsLoadSent) return;
         commentsLoadSent = true;
@@ -567,15 +579,7 @@
           commentsStatusObserver = null;
         }
         if (!initialViewSent) sendInitialPageView();
-        const params = { "ep.status": status };
-        if (durationMs !== undefined) {
-          params["epn.duration_ms"] = durationMs;
-          params["ep.duration_bucket"] = getDurationBucket(durationMs);
-        }
-        if (errorReason) {
-          params["ep.error_reason"] = errorReason;
-        }
-        sendEvent("comments_load", params);
+        sendEvent("comments_load", buildCommentEventParams(status, durationMs, errorReason));
       }
 
       const commentsStatusEl = doc.getElementById("comments-status");
@@ -668,15 +672,7 @@
             emitCommentsLoad(status, durationMs, errorReason);
           } else {
             if (!initialViewSent) sendInitialPageView();
-            const params = {
-              "ep.status": status,
-              "epn.duration_ms": durationMs,
-              "ep.duration_bucket": getDurationBucket(durationMs)
-            };
-            if (errorReason) {
-              params["ep.error_reason"] = errorReason;
-            }
-            sendEvent("comment_submit", params);
+            sendEvent("comment_submit", buildCommentEventParams(status, durationMs, errorReason));
           }
         } catch (e) {}
       }
