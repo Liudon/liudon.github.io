@@ -107,11 +107,11 @@ defaultContentLanguage = "zh-cn"
   # Twikoo comments (article pages only). The comment block is lazy-loaded
   # when the reader scrolls near the bottom of the page.
   [params.twikoo]
-    env_id = "https://comment.liudon.com" # required — Tencent CloudBase env id or backend URL
-    version = "1.7.20"                       # keep the frontend and backend versions aligned
+    env_id = "https://comment.liudon.org" # required — Tencent CloudBase env id or backend URL
+    version = "2.0.19"                       # keep the frontend and backend versions aligned
     lang = "zh-CN"
-    script = "/js/twikoo.1.7.20.min.js"      # self-hosted same-origin bundle (updated in CI)
-    integrity = "sha384-yoiW6B9POkG8YiZgmBFK1Q3jJhKNqcdMOJGKRUDAno6UZBq8XHCDyx10i1INEjbz"                           # auto-populated in CI for the pinned version
+    script = "/js/twikoo.2.0.19.min.js"      # self-hosted same-origin bundle (updated in CI)
+    integrity = "sha384-hJGCreKMG5k+T9IMmFSa9XD4JvJY5MzTsESYo8Vevr2ETwj6P6fFA6OA+r9njv2b"                           # auto-populated in CI for the pinned version
   #   # Tencent CloudBase only:
   #   # use_full = true
   #   # region = "ap-shanghai"

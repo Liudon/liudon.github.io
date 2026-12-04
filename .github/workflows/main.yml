@@ -61,17 +61,33 @@ jobs:
         if: github.event_name != 'schedule'
         id: twikoo
         run: |
-          version=$(curl -fsSL https://raw.githubusercontent.com/Liudon/twikoo-netlify/main/package.json | jq -er '.dependencies."twikoo-netlify"')
+          set -euo pipefail
+          twikoo_env_id=$(python3 -c 'import tomllib; print(tomllib.load(open("hugo.toml", "rb"))["params"]["twikoo"]["env_id"])')
+          fallback_version=$(python3 -c 'import tomllib; print(tomllib.load(open("hugo.toml", "rb"))["params"]["twikoo"]["version"])')
+          version=$(curl -fsSL --retry 3 --retry-delay 2 --max-time 15 \
+            -X POST -H 'Content-Type: application/json' \
+            -d '{"event":"GET_FUNC_VERSION"}' \
+            "$twikoo_env_id" | jq -er '.version' || true)
+          if [[ -z "$version" ]]; then
+            echo "::warning::Failed to query live Twikoo version from ${twikoo_env_id}; falling back to hugo.toml (${fallback_version})"
+            version="$fallback_version"
+          fi
           echo "Twikoo version: $version"
           mkdir -p static/js
-          rm -f static/js/twikoo.*.min.js
           twikoo_file="static/js/twikoo.${version}.min.js"
-          curl -fsSL "https://cdn.jsdelivr.net/npm/twikoo@${version}/dist/twikoo.min.js" -o "$twikoo_file"
+          tmp_file="${RUNNER_TEMP}/twikoo.${version}.min.js"
+          if curl -fsSL --retry 3 --retry-delay 2 "https://cdn.jsdelivr.net/npm/twikoo@${version}/dist/twikoo.min.js" -o "$tmp_file"; then
+            rm -f static/js/twikoo.*.min.js
+            mv "$tmp_file" "$twikoo_file"
+          elif [[ ! -f "$twikoo_file" ]]; then
+            echo "ERROR: Failed to download twikoo@${version} and no local fallback exists" >&2
+            exit 1
+          fi
           sri="sha384-$(openssl dgst -sha384 -binary "$twikoo_file" | openssl base64 -A)"
           echo "Twikoo integrity: $sri"
-          echo "twikoo_version=$version" >> $GITHUB_OUTPUT
-          echo "twikoo_script=/js/twikoo.${version}.min.js" >> $GITHUB_OUTPUT
-          echo "twikoo_integrity=$sri" >> $GITHUB_OUTPUT
+          echo "twikoo_version=$version" >> "$GITHUB_OUTPUT"
+          echo "twikoo_script=/js/twikoo.${version}.min.js" >> "$GITHUB_OUTPUT"
+          echo "twikoo_integrity=$sri" >> "$GITHUB_OUTPUT"
 
       - name: Update hugo.toml version
         if: github.event_name != 'schedule'

@@ -1,0 +1,216 @@
+name: Upgrade Twikoo
+
+on:
+  schedule:
+    # Daily check at 10:00 CST (02:00 UTC); auto-upgrade only after cooldown_days.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      target_version:
+        description: "Exact Twikoo version to deploy/rollback immediately (e.g. 2.0.19). Leave empty for delayed auto-upgrade."
+        required: false
+        default: ""
+      cooldown_days:
+        description: "Minimum release age in days before auto-upgrading (ignored when target_version is set)."
+        required: false
+        default: "7"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: upgrade-twikoo
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            hugo.toml
+
+      - name: Resolve target Twikoo version
+        id: resolve
+        env:
+          INPUT_VERSION: ${{ inputs.target_version }}
+          COOLDOWN_DAYS: ${{ inputs.cooldown_days || '7' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ENV_ID=$(python3 -c 'import tomllib; print(tomllib.load(open("hugo.toml", "rb"))["params"]["twikoo"]["env_id"])')
+          echo "env_id=${ENV_ID}" >> "$GITHUB_OUTPUT"
+
+          CURRENT_VER=$(curl -fsSL --retry 3 --retry-delay 2 --max-time 15 \
+            -X POST -H 'Content-Type: application/json' \
+            -d '{"event":"GET_FUNC_VERSION"}' \
+            "$ENV_ID" | jq -er '.version')
+          echo "current_version=${CURRENT_VER}" >> "$GITHUB_OUTPUT"
+          echo "Current live Twikoo version: ${CURRENT_VER}"
+
+          if [[ -n "$INPUT_VERSION" ]]; then
+            TARGET_VER="${INPUT_VERSION#v}"
+            if [[ ! "$TARGET_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "ERROR: Invalid target_version format: ${INPUT_VERSION}" >&2
+              exit 1
+            fi
+            MODE="manual"
+            RELEASE_AGE_DESC="bypassed (manual target)"
+            if [[ "$TARGET_VER" == "$CURRENT_VER" ]]; then
+              echo "should_upgrade=false" >> "$GITHUB_OUTPUT"
+              echo "reason=Already on target version ${TARGET_VER}" >> "$GITHUB_OUTPUT"
+              echo "target_version=${TARGET_VER}" >> "$GITHUB_OUTPUT"
+              echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+              echo "release_age=${RELEASE_AGE_DESC}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            if [[ ! "$COOLDOWN_DAYS" =~ ^[0-9]+$ ]]; then
+              echo "ERROR: Invalid cooldown_days: ${COOLDOWN_DAYS}" >&2
+              exit 1
+            fi
+            MODE="auto"
+            RELEASE_JSON=$(curl -fsSL --retry 3 --retry-delay 2 \
+              -H "Accept: application/vnd.github+json" \
+              https://api.github.com/repos/twikoojs/twikoo/releases/latest)
+            RAW_TAG=$(echo "$RELEASE_JSON" | jq -er '.tag_name')
+            PUBLISHED_AT=$(echo "$RELEASE_JSON" | jq -er '.published_at')
+            TARGET_VER="${RAW_TAG#v}"
+
+            if [[ ! "$TARGET_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "ERROR: Unexpected upstream tag_name: ${RAW_TAG}" >&2
+              exit 1
+            fi
+
+            AGE_HOURS=$(python3 - "$PUBLISHED_AT" <<'PY'
+          import datetime, sys
+          pub = datetime.datetime.fromisoformat(sys.argv[1].replace("Z", "+00:00"))
+          now = datetime.datetime.now(datetime.timezone.utc)
+          print(int((now - pub).total_seconds() // 3600))
+          PY
+          )
+            REQUIRED_HOURS=$((COOLDOWN_DAYS * 24))
+            RELEASE_AGE_DESC="${AGE_HOURS}h (cooldown ${REQUIRED_HOURS}h)"
+            echo "Latest release: ${TARGET_VER}, published at ${PUBLISHED_AT} (${RELEASE_AGE_DESC})"
+
+            if [[ "$TARGET_VER" == "$CURRENT_VER" ]]; then
+              echo "should_upgrade=false" >> "$GITHUB_OUTPUT"
+              echo "reason=Already up to date (${CURRENT_VER})" >> "$GITHUB_OUTPUT"
+              echo "target_version=${TARGET_VER}" >> "$GITHUB_OUTPUT"
+              echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+              echo "release_age=${RELEASE_AGE_DESC}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            if (( AGE_HOURS < REQUIRED_HOURS )); then
+              echo "should_upgrade=false" >> "$GITHUB_OUTPUT"
+              echo "reason=Release ${TARGET_VER} is within ${COOLDOWN_DAYS}-day cooldown (${AGE_HOURS}h old)" >> "$GITHUB_OUTPUT"
+              echo "target_version=${TARGET_VER}" >> "$GITHUB_OUTPUT"
+              echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+              echo "release_age=${RELEASE_AGE_DESC}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          # Ensure both npmmirror (backend) and jsDelivr (frontend) have the target version before touching VPS.
+          if ! curl -fsS --max-time 15 "https://registry.npmmirror.com/tkserver/${TARGET_VER}" >/dev/null; then
+            echo "should_upgrade=false" >> "$GITHUB_OUTPUT"
+            echo "reason=tkserver@${TARGET_VER} not yet available on npmmirror" >> "$GITHUB_OUTPUT"
+            echo "target_version=${TARGET_VER}" >> "$GITHUB_OUTPUT"
+            echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+            echo "release_age=${RELEASE_AGE_DESC}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! curl -fsSI --max-time 15 "https://cdn.jsdelivr.net/npm/twikoo@${TARGET_VER}/dist/twikoo.min.js" >/dev/null; then
+            echo "should_upgrade=false" >> "$GITHUB_OUTPUT"
+            echo "reason=twikoo@${TARGET_VER} frontend bundle not yet available on jsDelivr" >> "$GITHUB_OUTPUT"
+            echo "target_version=${TARGET_VER}" >> "$GITHUB_OUTPUT"
+            echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+            echo "release_age=${RELEASE_AGE_DESC}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "should_upgrade=true" >> "$GITHUB_OUTPUT"
+          echo "reason=Ready to deploy ${TARGET_VER}" >> "$GITHUB_OUTPUT"
+          echo "target_version=${TARGET_VER}" >> "$GITHUB_OUTPUT"
+          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+          echo "release_age=${RELEASE_AGE_DESC}" >> "$GITHUB_OUTPUT"
+
+      - name: Upgrade Twikoo on domestic VPS
+        if: steps.resolve.outputs.should_upgrade == 'true'
+        env:
+          ORIGIN_VPS_HOST: ${{ secrets.ORIGIN_VPS_HOST }}
+          ORIGIN_VPS_PORT: ${{ secrets.ORIGIN_VPS_PORT }}
+          ORIGIN_VPS_USER: ${{ secrets.ORIGIN_VPS_USER }}
+          ORIGIN_VPS_SSH_KEY: ${{ secrets.ORIGIN_VPS_SSH_KEY }}
+          TARGET_VER: ${{ steps.resolve.outputs.target_version }}
+          ENV_ID: ${{ steps.resolve.outputs.env_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PORT="${ORIGIN_VPS_PORT:-22}"
+          KEY_FILE="${RUNNER_TEMP}/origin_vps_key"
+          trap 'rm -f "$KEY_FILE"' EXIT
+
+          printf '%s\n' "$ORIGIN_VPS_SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          ssh -i "$KEY_FILE" -p "$PORT" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=accept-new \
+            -o ConnectTimeout=15 \
+            "${ORIGIN_VPS_USER}@${ORIGIN_VPS_HOST}" \
+            "sudo /usr/local/bin/upgrade-twikoo.sh ${TARGET_VER}"
+
+          LIVE_VER=$(curl -fsSL --retry 3 --retry-delay 2 --max-time 15 \
+            -X POST -H 'Content-Type: application/json' \
+            -d '{"event":"GET_FUNC_VERSION"}' \
+            "$ENV_ID" | jq -er '.version')
+
+          if [[ "$LIVE_VER" != "$TARGET_VER" ]]; then
+            echo "ERROR: Public endpoint returned ${LIVE_VER}, expected ${TARGET_VER}" >&2
+            exit 1
+          fi
+          echo "Public endpoint ${ENV_ID} verified at ${LIVE_VER}."
+
+      - name: Trigger blog rebuild to sync frontend bundle
+        if: steps.resolve.outputs.should_upgrade == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.TOKEN || github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/main.yml/dispatches" \
+            -d '{"ref":"code"}'
+          echo "Dispatched main.yml on ref code to sync Twikoo frontend."
+
+      - name: Write summary
+        if: always()
+        env:
+          MODE: ${{ steps.resolve.outputs.mode }}
+          CURRENT_VER: ${{ steps.resolve.outputs.current_version }}
+          TARGET_VER: ${{ steps.resolve.outputs.target_version }}
+          RELEASE_AGE: ${{ steps.resolve.outputs.release_age }}
+          SHOULD_UPGRADE: ${{ steps.resolve.outputs.should_upgrade }}
+          REASON: ${{ steps.resolve.outputs.reason }}
+        run: |
+          {
+            echo "## Twikoo Upgrade"
+            echo
+            echo "- Mode: \`${MODE}\`"
+            echo "- Current version: \`${CURRENT_VER}\`"
+            echo "- Target version: \`${TARGET_VER}\`"
+            echo "- Release age: ${RELEASE_AGE}"
+            echo "- Upgraded: \`${SHOULD_UPGRADE}\`"
+            echo "- Note: ${REASON}"
+          } >> "$GITHUB_STEP_SUMMARY"
