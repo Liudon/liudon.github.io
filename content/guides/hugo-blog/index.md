@@ -19,6 +19,7 @@ tree:
       - /posts/blog-performance-optimization
       - /posts/hugo-blog-prefetch-practice
       - /posts/hugo-blog-caching-and-cdn-sync
+      - /posts/hugo-blog-ga4-observability
 
   - name: "部署与访问"
     posts:

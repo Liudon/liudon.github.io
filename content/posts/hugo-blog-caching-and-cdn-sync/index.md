@@ -150,3 +150,5 @@ cache-control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400, 
 这一套下来，既能享受高缓存命中率，发新文章也能很快在国内节点生效，算是把“快”和“新”两头都顾上了。
 
 朋友们，说说看，访问有没有变快？😁
+
+缓存和刷新理顺之后，下一步就是用真实线上数据检验效果，详见下一篇：[博客加速实践：快不快，用数据说话](/posts/hugo-blog-ga4-observability/)。

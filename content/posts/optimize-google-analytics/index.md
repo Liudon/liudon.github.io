@@ -3,7 +3,7 @@ title: "加速Google Analytics"
 date: 2023-12-02T09:25:49+08:00
 draft: false
 tags:
-    - google analytics
+    - Google Analytics
     - Cloudflare
     - 博客优化
 ---
@@ -136,3 +136,5 @@ enScroll=!1,enFdl=!1,extCurrent=void 0,filename=void 0,targetText=void 0,splitOr
 #### 效果
 
 ![](gtmetrix-report.png)
+
+> **2026 年更新**：这套 Cloudflare 代理 + Minimal Analytics 4 方案后来在实战中踩到了地区 IP 失真、`seg=1` 写死和停留时长虚高等坑，我又在其基础上零依赖补齐了 Web Vitals 真实性能、文章有效阅读和 Twikoo 评论性能观测，可继续阅读[博客加速实践：快不快，用数据说话](/posts/hugo-blog-ga4-observability/)。
