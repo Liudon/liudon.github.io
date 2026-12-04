@@ -36,9 +36,9 @@
     "reduced_motion": "reduce"
   },
   "source": {
-    "snapshot_count": 165,
-    "latest_cid": "bafybeiaupqrqzq2mdrjw6g4xmhtvw2rmfhlqjs6plzkbdxx6adir6iiqz4",
-    "latest_deployed_at": "2026-12-04T02:36:37Z"
+    "snapshot_count": 166,
+    "latest_cid": "bafybeihujrsd6ncz3pj776js5gdgj4qhxd3gcncwc42budexclyhbppf7y",
+    "latest_deployed_at": "2026-12-04T04:15:38Z"
   },
   "playback_profile": {
     "version": 1,
@@ -53,7 +53,7 @@
       "webp": "1.6.0"
     }
   },
-  "visual_count": 50,
+  "visual_count": 51,
   "frames": [
     {
       "cid": "Qmdiv1UNNYZprByDhLBzNQGVwRWMkjxRfjY1JyL5dAEZV2",
@@ -604,6 +604,17 @@
       "width": 960,
       "height": 967,
       "bytes": 27962
+    },
+    {
+      "cid": "bafybeihujrsd6ncz3pj776js5gdgj4qhxd3gcncwc42budexclyhbppf7y",
+      "deployed_at": "2026-12-04T04:15:38Z",
+      "source_commit": "391941842a6a952f52f6de307dae113e16302c5f",
+      "screenshot": "screenshots/playback/53413d5d00018f1f4f64e1e1e5df6ecf73a7e53f9705c29a1d04e1143e9cf8dc.webp",
+      "unchanged_deployments": 0,
+      "same_until": "2026-12-04T04:15:38Z",
+      "width": 960,
+      "height": 967,
+      "bytes": 28190
     }
   ]
 }
