@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>CosyVoice on Liudon</title>
+		<link>https://liudon.com/en/tags/cosyvoice/</link>
+		<description>Recent content in CosyVoice on Liudon</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 09 Sep 2026 00:00:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/en/tags/cosyvoice/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>2026 Voice Cloning Solution Comparison: Deploying &amp; Testing IndexTTS-2, CosyVoice, GPT-SoVITS, Fish Speech, and VoxCPM</title>
+				<link>https://liudon.com/en/posts/voice-cloning-solution-comparison/</link>
+				<pubDate>Mon, 18 May 2026 15:19:23 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/voice-cloning-solution-comparison/</guid>
+				<description>A hands-on comparison of five open-source voice cloning solutions — IndexTTS-2, CosyVoice, GPT-SoVITS, Fish Speech, and VoxCPM — covering deployment steps, troubleshooting, inference speed, audio samples, and selection advice.</description>
+			</item>
+	</channel>
+</rss>

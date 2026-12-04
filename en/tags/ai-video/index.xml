@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>AI Video on Liudon</title>
+		<link>https://liudon.com/en/tags/ai-video/</link>
+		<description>Recent content in AI Video on Liudon</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 09 Sep 2026 00:00:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/en/tags/ai-video/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>2026 Lip-Sync Video Synthesis Comparison: Deploying &amp; Testing Wav2Lip, Video-ReTalking, and MuseTalk</title>
+				<link>https://liudon.com/en/posts/lip-sync-video-synthesis-comparison/</link>
+				<pubDate>Wed, 17 Jun 2026 15:45:03 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/lip-sync-video-synthesis-comparison/</guid>
+				<description>A hands-on comparison of Wav2Lip (Easy-Wav2Lip + GFPGAN), Video-ReTalking, and MuseTalk on an RTX 4090, analyzing deployment difficulty, inference speed, visual quality, and best-fit scenarios.</description>
+			</item>
+	</channel>
+</rss>

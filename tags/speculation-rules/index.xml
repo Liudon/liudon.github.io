@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Speculation Rules on 流动</title>
+		<link>https://liudon.com/tags/speculation-rules/</link>
+		<description>Recent content in Speculation Rules on 流动</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Mon, 30 Nov 2026 15:50:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/tags/speculation-rules/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>博客加速实践：让内容点开即现</title>
+				<link>https://liudon.com/posts/hugo-blog-prefetch-practice/</link>
+				<pubDate>Mon, 30 Nov 2026 15:50:00 +0800</pubDate>
+				<guid>https://liudon.com/posts/hugo-blog-prefetch-practice/</guid>
+				<description>记录如何通过 Speculation Rules 与可视区域分块预取让内容点开即现，避免抢占首屏带宽，并排查解决国内 CDN 预取 503 问题。</description>
+			</item>
+	</channel>
+</rss>
