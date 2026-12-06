@@ -4,7 +4,7 @@ slug: "voice-cloning-solution-comparison"
 description: "A hands-on comparison of five open-source voice cloning solutions — IndexTTS-2, CosyVoice, GPT-SoVITS, Fish Speech, and VoxCPM — covering deployment steps, troubleshooting, inference speed, audio samples, and selection advice."
 summary: "A practical deployment and benchmarking guide comparing five mainstream open-source voice cloning solutions on an RTX 4090, complete with troubleshooting notes, audio samples, and selection recommendations."
 date: 2026-05-18T15:19:23+08:00
-lastmod: 2026-09-09T00:00:00+08:00
+lastmod: 2026-12-04T00:00:00+08:00
 draft: false
 tags:
   - "voice-cloning"
