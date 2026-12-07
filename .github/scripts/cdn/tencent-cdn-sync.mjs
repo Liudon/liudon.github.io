@@ -104,6 +104,33 @@ function isArticleOrGuideUrl(url) {
   }
 }
 
+function normalizeSiteUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl, SITE_ORIGIN);
+    const encodedPath = u.pathname
+      .split("/")
+      .map((seg) => (seg ? encodeURIComponent(decodeURIComponent(seg)) : ""))
+      .join("/");
+    return SITE_ORIGIN + encodedPath;
+  } catch {
+    return null;
+  }
+}
+
+function extractRecentRssUrls(publicDir, relXmlPath) {
+  const xmlPath = path.join(publicDir, relXmlPath);
+  if (!existsSync(xmlPath)) return [];
+  const xml = readFileSync(xmlPath, "utf8");
+  const urls = [];
+  for (const match of xml.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)) {
+    const normalized = normalizeSiteUrl(match[1].trim());
+    if (normalized && isArticleOrGuideUrl(normalized)) {
+      urls.push(normalized);
+    }
+  }
+  return urls;
+}
+
 function computeDiffPlan(publicDir, planFile) {
   const prevTree = loadPreviousMasterTree();
   const currentFiles = walkFiles(publicDir);
@@ -124,15 +151,21 @@ function computeDiffPlan(publicDir, planFile) {
 
   let plan;
   if (!prevTree) {
-    const warmup = [];
-    if (currentCssPath) warmup.push(SITE_ORIGIN + currentCssPath);
-    if (currentJsPath) warmup.push(SITE_ORIGIN + currentJsPath);
-    warmup.push(SITE_ORIGIN + "/", SITE_ORIGIN + "/posts/");
+    const warmupSet = new Set();
+    const addWarmup = (u) => {
+      if (u && warmupSet.size < MAX_WARMUP_URLS) warmupSet.add(u);
+    };
+    if (currentCssPath) addWarmup(SITE_ORIGIN + currentCssPath);
+    if (currentJsPath) addWarmup(SITE_ORIGIN + currentJsPath);
+    addWarmup(SITE_ORIGIN + "/");
+    addWarmup(SITE_ORIGIN + "/posts/");
+    for (const u of extractRecentRssUrls(publicDir, "index.xml")) addWarmup(u);
+    for (const u of extractRecentRssUrls(publicDir, "en/index.xml")) addWarmup(u);
     plan = {
       purgeMode: "path",
       purgePaths: [SITE_ORIGIN + "/"],
       purgeUrls: [],
-      warmupUrls: warmup,
+      warmupUrls: [...warmupSet],
       stats: { updated: -1, added: -1, deleted: -1 },
       probes: { cssPath: currentCssPath, jsPath: currentJsPath, cssOrJsChanged: true, addedHtmlUrl: null },
     };
@@ -205,8 +238,18 @@ function computeDiffPlan(publicDir, planFile) {
     for (const u of addedHtmlUrls) {
       if (isArticleOrGuideUrl(u)) addWarmup(u);
     }
-    for (const u of updatedList) {
-      if (isArticleOrGuideUrl(u)) addWarmup(u);
+    if (purgeMode === "path") {
+      // On site-wide template/asset updates, warm newest posts from RSS feeds
+      // rather than alphabetically-first legacy posts in updatedList.
+      for (const u of extractRecentRssUrls(publicDir, "index.xml")) addWarmup(u);
+      for (const u of extractRecentRssUrls(publicDir, "en/index.xml")) addWarmup(u);
+      for (const u of updatedList) {
+        if (/\/guides\/[^/]+\/$/.test(u)) addWarmup(u);
+      }
+    } else {
+      for (const u of updatedList) {
+        if (isArticleOrGuideUrl(u)) addWarmup(u);
+      }
     }
 
     const probeHtmlUrl =
