@@ -145,4 +145,4 @@ async function readRequest(request, url) {
 
 ---
 
-> 后续实践：接入双线路后，关于全链路分层缓存、`_headers` 配置踩坑以及腾讯云 CDN 自动刷新与定时预热，可以看[博客加速实践：全链路缓存与 CDN 智能刷新](/posts/hugo-blog-caching-and-cdn-sync/)。
+> 后续实践：接入双线路后，关于全链路分层缓存、`_headers` 配置踩坑以及腾讯云 CDN 自动刷新与定时预热，可以看[博客加速实践：全链路缓存与 CDN 智能刷新](/posts/hugo-blog-caching-and-cdn-sync/)；后来为了彻底消除冷缓存跨国回源，又把国内线路切到了国内 VPS 静态源站，详见[博客加速实践：补齐国内回源的最后一公里](/posts/hugo-blog-domestic-origin/)。

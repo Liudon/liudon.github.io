@@ -20,6 +20,7 @@ tree:
       - /posts/hugo-blog-prefetch-practice
       - /posts/hugo-blog-caching-and-cdn-sync
       - /posts/hugo-blog-ga4-observability
+      - /posts/hugo-blog-domestic-origin
 
   - name: "部署与访问"
     posts:

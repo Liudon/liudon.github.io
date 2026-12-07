@@ -251,4 +251,4 @@ More importantly, the data immediately surfaced two concrete bottlenecks to tack
 1. **Domestic cold-origin tail latency**: warm CDN hits are fast, yet cold origin misses back to Cloudflare Pages still pull domestic TTFB upward.
 2. **Slow comment loading in China**: hosting Twikoo on overseas Netlify left zero domestic loads under `<1s`, clustering in `3-10s` with occasional `>10s` stalls and `network_error` failures.
 
-With real numbers in place, the next optimization targets are no longer guesswork.
+With real numbers in place, the next optimization targets are no longer guesswork. First up was eliminating domestic cold-origin latency by adding a domestic static origin behind Tencent Cloud CDN — covered in the next post: [Hugo Blog Performance: Closing the Last Mile with a Domestic Origin]({{< relref path="/posts/hugo-blog-domestic-origin" lang="en" >}}).
