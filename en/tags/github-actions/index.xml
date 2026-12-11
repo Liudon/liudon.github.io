@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>GitHub Actions on Liudon</title>
+		<link>https://liudon.com/en/tags/github-actions/</link>
+		<description>Recent content in GitHub Actions on Liudon</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Mon, 07 Dec 2026 12:34:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/en/tags/github-actions/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Hugo Blog Performance: Closing the Last Mile with a Domestic Origin</title>
+				<link>https://liudon.com/en/posts/hugo-blog-domestic-origin/</link>
+				<pubDate>Mon, 07 Dec 2026 12:34:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hugo-blog-domestic-origin/</guid>
+				<description>Adding a domestic VPS static origin to a dual-route Hugo blog to eliminate cross-border CDN cold-cache latency.</description>
+			</item>
+	</channel>
+</rss>

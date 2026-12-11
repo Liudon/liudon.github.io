@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Prefetch on Liudon</title>
+		<link>https://liudon.com/en/tags/prefetch/</link>
+		<description>Recent content in Prefetch on Liudon</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Sun, 06 Dec 2026 23:15:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/en/tags/prefetch/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Hugo Blog Performance: Making Pages Open Instantly with Prefetch &amp; Speculation Rules</title>
+				<link>https://liudon.com/en/posts/hugo-blog-prefetch-practice/</link>
+				<pubDate>Mon, 30 Nov 2026 15:50:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hugo-blog-prefetch-practice/</guid>
+				<description>How I used Speculation Rules and viewport-driven chunked prefetching to make internal navigation feel instant on a static Hugo blog without hurting initial load, plus debugging a 503 error from Cloudflare Speed Brain behind a secondary CDN.</description>
+			</item>
+	</channel>
+</rss>

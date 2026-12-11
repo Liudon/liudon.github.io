@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Web Vitals on Liudon</title>
+		<link>https://liudon.com/en/tags/web-vitals/</link>
+		<description>Recent content in Web Vitals on Liudon</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Sun, 06 Dec 2026 23:15:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/en/tags/web-vitals/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Hugo Blog Performance: Measuring Real Speed &amp; Engagement with GA4</title>
+				<link>https://liudon.com/en/posts/hugo-blog-ga4-observability/</link>
+				<pubDate>Fri, 04 Dec 2026 12:09:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hugo-blog-ga4-observability/</guid>
+				<description>Building a lightweight observability pipeline on Google Analytics 4 with zero third-party SDKs: fixing engagement distortion, collecting native Web Vitals RUM, tracking real article reads, and instrumenting the Twikoo comment funnel.</description>
+			</item>
+	</channel>
+</rss>

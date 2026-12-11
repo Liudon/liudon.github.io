@@ -1,0 +1,93 @@
+/*
+  Link: </css/site.min.024968db9a9ade6c04791fb8a175b27e4546694bfbf14184a22e9f57d7e91e57.css>; rel=preload; as=style; crossorigin=anonymous; integrity="sha256-Aklo25qa3mwEeR+4oXWyfkVGaUv78UGEoi6fV9fpHlc="
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: public, max-age=60, s-maxage=86400, stale-while-revalidate=86400
+
+/analytics/*
+  ! Cache-Control
+  Cache-Control: no-store
+  ! Link
+
+/time/*
+  ! Link
+
+https://liudon-github-io.pages.dev/*
+  X-Robots-Tag: noindex
+
+/*.png
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.jpg
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.jpeg
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.gif
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.ico
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.mp4
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/*.wav
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800
+  ! Link
+
+/css/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  ! Link
+
+/js/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  ! Link
+
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  ! Link
+
+/*.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  ! Link
+
+/*.avif
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  ! Link
+
+/*.xml
+  ! Link
+
+/*.json
+  ! Link
+
+/*.txt
+  ! Link

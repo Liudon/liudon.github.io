@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Hermes Agent on Liudon</title>
+		<link>https://liudon.com/en/tags/hermes-agent/</link>
+		<description>Recent content in Hermes Agent on Liudon</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Sun, 06 Dec 2026 13:50:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/en/tags/hermes-agent/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Dogfooding Hermes Agent: Getting an AI Agent to Fix Its Own Bug</title>
+				<link>https://liudon.com/en/posts/hermes-agent-fix-own-bug/</link>
+				<pubDate>Sun, 06 Dec 2026 13:50:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hermes-agent-fix-own-bug/</guid>
+				<description>Starting from an inconspicuous error, I guided Hermes Agent through multi-turn questioning to diagnose a defect in its own codebase, write and verify a fix, open an upstream PR, and handle community review.</description>
+			</item>
+	</channel>
+</rss>

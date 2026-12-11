@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Web Vitals on 流动</title>
+		<link>https://liudon.com/tags/web-vitals/</link>
+		<description>Recent content in Web Vitals on 流动</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Fri, 04 Dec 2026 12:09:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/tags/web-vitals/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>博客加速实践：快不快，用数据说话</title>
+				<link>https://liudon.com/posts/hugo-blog-ga4-observability/</link>
+				<pubDate>Fri, 04 Dec 2026 12:09:00 +0800</pubDate>
+				<guid>https://liudon.com/posts/hugo-blog-ga4-observability/</guid>
+				<description>通过 Google Analytics 打造博客可观测性体系：零依赖采集 Web Vitals 真实性能、文章有效阅读与 Twikoo 评论性能。</description>
+			</item>
+	</channel>
+</rss>

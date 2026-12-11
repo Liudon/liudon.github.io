@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>AI Agent on 流动</title>
+		<link>https://liudon.com/tags/ai-agent/</link>
+		<description>Recent content in AI Agent on 流动</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Sun, 06 Dec 2026 13:50:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/tags/ai-agent/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>让 Hermes Agent 吃自己的狗粮：记一次 AI Agent 修 Bug 的实践</title>
+				<link>https://liudon.com/posts/hermes-agent-fix-own-bug/</link>
+				<pubDate>Sun, 06 Dec 2026 13:50:00 +0800</pubDate>
+				<guid>https://liudon.com/posts/hermes-agent-fix-own-bug/</guid>
+				<description>从一个不起眼的错误开始，通过一路追问让 Hermes Agent 排查自身缺陷、修改验证、提交上游 PR 并跟进社区反馈的完整实践。</description>
+			</item>
+			<item>
+				<title>AI Agent折腾记（OpenClaw / Hermes Agent）</title>
+				<link>https://liudon.com/posts/deploy-ai-agent/</link>
+				<pubDate>Tue, 14 Apr 2026 22:12:17 +0800</pubDate>
+				<guid>https://liudon.com/posts/deploy-ai-agent/</guid>
+				<description>记录在 2 核 4G 云服务器上部署和使用 OpenClaw、Hermes Agent 的过程，以及内存、定时任务和辅助模型计费问题。</description>
+			</item>
+	</channel>
+</rss>

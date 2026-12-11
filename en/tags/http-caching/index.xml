@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>HTTP Caching on Liudon</title>
+		<link>https://liudon.com/en/tags/http-caching/</link>
+		<description>Recent content in HTTP Caching on Liudon</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Sun, 06 Dec 2026 23:15:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/en/tags/http-caching/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Hugo Blog Performance: Full-Path Caching &amp; Artifact-Diff CDN Sync</title>
+				<link>https://liudon.com/en/posts/hugo-blog-caching-and-cdn-sync/</link>
+				<pubDate>Wed, 02 Dec 2026 12:30:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hugo-blog-caching-and-cdn-sync/</guid>
+				<description>A full-path caching strategy for a dual-route Hugo blog on Cloudflare Pages and Tencent Cloud CDN: three-tier cache headers, content-hashed responsive images, fixing duplicate _headers rules, and automated CDN purge/warmup via build artifact diffing.</description>
+			</item>
+	</channel>
+</rss>

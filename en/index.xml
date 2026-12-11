@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Liudon</title>
+		<link>https://liudon.com/en/</link>
+		<description>Recent content on Liudon</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Fri, 11 Dec 2026 11:16:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://liudon.com/en/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Hugo Blog Performance: Self-Hosting Twikoo Comments on a Domestic VPS</title>
+				<link>https://liudon.com/en/posts/hugo-blog-twikoo-self-hosted/</link>
+				<pubDate>Fri, 11 Dec 2026 11:16:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hugo-blog-twikoo-self-hosted/</guid>
+				<description>Migrating Twikoo comments from Netlify to a domestic VPS.</description>
+			</item>
+			<item>
+				<title>Hugo Blog Performance: Closing the Last Mile with a Domestic Origin</title>
+				<link>https://liudon.com/en/posts/hugo-blog-domestic-origin/</link>
+				<pubDate>Mon, 07 Dec 2026 12:34:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hugo-blog-domestic-origin/</guid>
+				<description>Adding a domestic VPS static origin to a dual-route Hugo blog to eliminate cross-border CDN cold-cache latency.</description>
+			</item>
+			<item>
+				<title>Dogfooding Hermes Agent: Getting an AI Agent to Fix Its Own Bug</title>
+				<link>https://liudon.com/en/posts/hermes-agent-fix-own-bug/</link>
+				<pubDate>Sun, 06 Dec 2026 13:50:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hermes-agent-fix-own-bug/</guid>
+				<description>Starting from an inconspicuous error, I guided Hermes Agent through multi-turn questioning to diagnose a defect in its own codebase, write and verify a fix, open an upstream PR, and handle community review.</description>
+			</item>
+			<item>
+				<title>Hugo Blog Performance: Measuring Real Speed &amp; Engagement with GA4</title>
+				<link>https://liudon.com/en/posts/hugo-blog-ga4-observability/</link>
+				<pubDate>Fri, 04 Dec 2026 12:09:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hugo-blog-ga4-observability/</guid>
+				<description>Building a lightweight observability pipeline on Google Analytics 4 with zero third-party SDKs: fixing engagement distortion, collecting native Web Vitals RUM, tracking real article reads, and instrumenting the Twikoo comment funnel.</description>
+			</item>
+			<item>
+				<title>Hugo Blog Performance: Full-Path Caching &amp; Artifact-Diff CDN Sync</title>
+				<link>https://liudon.com/en/posts/hugo-blog-caching-and-cdn-sync/</link>
+				<pubDate>Wed, 02 Dec 2026 12:30:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hugo-blog-caching-and-cdn-sync/</guid>
+				<description>A full-path caching strategy for a dual-route Hugo blog on Cloudflare Pages and Tencent Cloud CDN: three-tier cache headers, content-hashed responsive images, fixing duplicate _headers rules, and automated CDN purge/warmup via build artifact diffing.</description>
+			</item>
+			<item>
+				<title>Hugo Blog Performance: Making Pages Open Instantly with Prefetch &amp; Speculation Rules</title>
+				<link>https://liudon.com/en/posts/hugo-blog-prefetch-practice/</link>
+				<pubDate>Mon, 30 Nov 2026 15:50:00 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/hugo-blog-prefetch-practice/</guid>
+				<description>How I used Speculation Rules and viewport-driven chunked prefetching to make internal navigation feel instant on a static Hugo blog without hurting initial load, plus debugging a 503 error from Cloudflare Speed Brain behind a secondary CDN.</description>
+			</item>
+			<item>
+				<title>Why Chrome Videos Go Black in ScreenCaptureKit Recordings When Switching macOS Spaces</title>
+				<link>https://liudon.com/en/posts/chrome-offscreen-video-black/</link>
+				<pubDate>Fri, 13 Nov 2026 15:05:09 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/chrome-offscreen-video-black/</guid>
+				<description>Why did Chrome window recording work across macOS Spaces, then start showing black video? A forgotten launch flag, Pulse comparisons, Chromium source, and a media trace reveal suppressed video submission while decoding continues.</description>
+			</item>
+			<item>
+				<title>Why Safari Videos Go Black in ScreenCaptureKit Recordings When Switching macOS Spaces</title>
+				<link>https://liudon.com/en/posts/safari-offscreen-video-black/</link>
+				<pubDate>Fri, 13 Nov 2026 15:05:08 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/safari-offscreen-video-black/</guid>
+				<description>Why does Safari video turn black in a Mac window recording after switching Spaces? Local video tests, OBS comparisons, Canvas experiments, WebKit source, and runtime logs reveal the visibility policy behind it.</description>
+			</item>
+			<item>
+				<title>2026 Lip-Sync Video Synthesis Comparison: Deploying &amp; Testing Wav2Lip, Video-ReTalking, and MuseTalk</title>
+				<link>https://liudon.com/en/posts/lip-sync-video-synthesis-comparison/</link>
+				<pubDate>Wed, 17 Jun 2026 15:45:03 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/lip-sync-video-synthesis-comparison/</guid>
+				<description>A hands-on comparison of Wav2Lip (Easy-Wav2Lip + GFPGAN), Video-ReTalking, and MuseTalk on an RTX 4090, analyzing deployment difficulty, inference speed, visual quality, and best-fit scenarios.</description>
+			</item>
+			<item>
+				<title>2026 Voice Cloning Solution Comparison: Deploying &amp; Testing IndexTTS-2, CosyVoice, GPT-SoVITS, Fish Speech, and VoxCPM</title>
+				<link>https://liudon.com/en/posts/voice-cloning-solution-comparison/</link>
+				<pubDate>Mon, 18 May 2026 15:19:23 +0800</pubDate>
+				<guid>https://liudon.com/en/posts/voice-cloning-solution-comparison/</guid>
+				<description>A hands-on comparison of five open-source voice cloning solutions — IndexTTS-2, CosyVoice, GPT-SoVITS, Fish Speech, and VoxCPM — covering deployment steps, troubleshooting, inference speed, audio samples, and selection advice.</description>
+			</item>
+	</channel>
+</rss>
