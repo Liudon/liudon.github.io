@@ -45,4 +45,5 @@ show_pagination: false
 
 {{< cards >}}
 {{< card name="Sukka's Blog" url="https://blog.skk.moe" icon="https://cdn.skk.moe/avatar/96x96.png" description="童话只美在真实却从不续写" />}}
+{{< card name="涛叔" url="https://tao.zz.ac" icon="https://tao.zz.ac/avatar.png" description="有朋来远，不亦乐乎" />}}
 {{< /cards >}}
