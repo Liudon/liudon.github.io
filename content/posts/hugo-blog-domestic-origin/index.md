@@ -237,7 +237,7 @@ server {
 
 这里有三个细节：
 
-- **`/analytics/*` 由 Nginx 反代转发**：这个路径是此前搭的 [GA4 采集代理](/posts/optimize-google-analytics/)，依赖 Cloudflare Pages Function 转发至 Google。由于腾讯云 CDN 分路径回源无法自定义「回源 HOST」，没法在 CDN 侧单独分流回 Cloudflare，只能由 VPS Nginx 接管全站回源后再将其反代过去，并透传 `X-Forwarded-For` 保证访客真实地域识别准确。
+- **`/analytics/*` 由 Nginx 反代转发**：这个路径是此前搭的 [GA4 采集代理](/posts/optimize-google-analytics/)，依赖 Cloudflare Pages Function（`your-site.pages.dev`）转发至 Google。由于腾讯云 CDN 分路径回源无法自定义「回源 HOST」，没法在 CDN 侧单独分流回 Cloudflare，只能由 VPS Nginx 接管全站回源后再将其反代过去，并透传 `X-Forwarded-For` 保证访客真实地域识别准确。
 - **用 `server` 级变量设置 `Cache-Control`**：Nginx 中只要子 `location` 写了任意 `add_header`，父级 `server` 里定义的安全头就会全部失效；改用 `set $cache_control` 统一在 `server` 块输出，既完全复刻了 `static/_headers` 的三层策略，又不用在每个 `location` 重复贴安全头。同时缓存头故意不带 `always`，防止 `404`/`5xx` 被 CDN 缓存 24 小时。
 - **`absolute_redirect off` 配合 `444` 守住源站域名**：访问无尾斜杠路径（如 `/posts/xxx`）时，Nginx 默认 301 会拼上 `server_name`，把源站域名直接暴露给客户端；关闭后只返回相对 `Location: /posts/xxx/`。
 
@@ -291,3 +291,5 @@ server {
 - 切源后的 GA4 真实数据也给出了最直接的验收结果：国内移动端平均 LCP 从 1.3 秒降到 0.6 秒。
 
 切换后特意做了下引流测试，收到了一些留言反馈确实很快，效果得到了验证。😄
+
+静态页面的国内链路补齐后，整页最后一块留在海外的短板就是底部的评论区，详见收官篇：[博客加速实践：把 Twikoo 评论区也搬回国内](/posts/hugo-blog-twikoo-self-hosted/)。

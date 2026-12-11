@@ -237,7 +237,7 @@ server {
 
 Three details here are worth calling out:
 
-- **Reverse-proxying `/analytics/*` through Nginx**: This endpoint powers my [GA4 collection proxy](/posts/optimize-google-analytics/) (in Chinese), which relies on Cloudflare Pages Functions to forward hits to Google. Because Tencent Cloud CDN's path-based origin routing cannot customize the `Host` header per route, it cannot split `/analytics/*` directly to Cloudflare at the CDN layer. Instead, VPS Nginx handles all origin pulls, reverse-proxies `/analytics/*` onward to Cloudflare Pages, and preserves `X-Forwarded-For` so visitor geolocation stays accurate.
+- **Reverse-proxying `/analytics/*` through Nginx**: This endpoint powers my [GA4 collection proxy](/posts/optimize-google-analytics/) (in Chinese), which relies on Cloudflare Pages Functions (`your-site.pages.dev`) to forward hits to Google. Because Tencent Cloud CDN's path-based origin routing cannot customize the `Host` header per route, it cannot split `/analytics/*` directly to Cloudflare at the CDN layer. Instead, VPS Nginx handles all origin pulls, reverse-proxies `/analytics/*` onward to Cloudflare Pages, and preserves `X-Forwarded-For` so visitor geolocation stays accurate.
 - **Setting `Cache-Control` via a `server`-level variable**: In Nginx, adding *any* `add_header` inside a child `location` silently drops all `add_header` directives inherited from `server`. Computing `$cache_control` at the `server` level faithfully mirrors the three-tier strategy from `static/_headers` without duplicating security headers in every `location`. Omitting `always` on `Cache-Control` ensures `404` and `5xx` responses aren't cached for 24 hours.
 - **Pairing `absolute_redirect off` with `444`**: On requests missing a trailing slash (like `/posts/xxx`), Nginx defaults to building an absolute 301 redirect using `server_name`, which would expose the hidden origin hostname. Disabling `absolute_redirect` emits a relative `Location: /posts/xxx/` instead.
 
@@ -291,3 +291,5 @@ With this piece in place, the last mile of domestic static page delivery is fina
 - Real GA4 production metrics confirm the impact directly: domestic mobile average LCP dropped from 1.3s to 0.6s.
 
 I even ran a small traffic test after the switch and got several comments saying the site feels noticeably snappy — mission accomplished. 😄
+
+With static delivery inside China sorted out, only one overseas bottleneck remained on the page — the comment section at the bottom, covered in the final post of this series: [Hugo Blog Performance: Self-Hosting Twikoo Comments on a Domestic VPS]({{< relref path="/posts/hugo-blog-twikoo-self-hosted" lang="en" >}}).

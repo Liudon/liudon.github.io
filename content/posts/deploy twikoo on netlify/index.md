@@ -17,7 +17,9 @@ tags:
 
 > **2026 年更新说明**
 >
-> Twikoo 官方目前仍提供 [Netlify 部署方式](https://twikoo.js.org/backend.html#netlify-%E9%83%A8%E7%BD%B2)：Fork `twikoojs/twikoo-netlify`、配置 `MONGODB_URI`，并将前端 `envId` 设置为以 `/.netlify/functions/twikoo` 结尾的地址。本文的 CORS、根路径 Rewrite 和自动更新属于我在此基础上的实际部署记录。
+> Twikoo 官方目前仍提供 [Netlify 部署方式](https://twikoo.js.org/backend.html#netlify-%E9%83%A8%E7%BD%B2)：Fork `twikoojs/twikoo-netlify`、配置 `MONGODB_URI`，并将前端 `envId` 设置为以 `/.netlify/functions/twikoo` 结尾的地址。本文的 CORS、根路径 Rewrite 和自动更新属于我在此基础上的历史部署记录。
+>
+> **2026 年 12 月架构变更**：为了解决海外 Netlify 线路在国内加载慢和偶发失败的问题，同时防范 npm 供应链攻击风险，目前已将 Twikoo 迁回国内 VPS 自部署并改用带 7 天冷却期的自动升级方案，详见[博客加速实践：把 Twikoo 评论区也搬回国内](/posts/hugo-blog-twikoo-self-hosted/)。
 
 *2024年7月30日更新：因为 [GitHub REST API 有请求频率限制](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api)，原有的匿名请求版本号方式失效，已改为携带 Token 请求，详见工作流里的 `Get twikoo version` 步骤。*
 

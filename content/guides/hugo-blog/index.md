@@ -21,6 +21,7 @@ tree:
       - /posts/hugo-blog-caching-and-cdn-sync
       - /posts/hugo-blog-ga4-observability
       - /posts/hugo-blog-domestic-origin
+      - /posts/hugo-blog-twikoo-self-hosted
 
   - name: "部署与访问"
     posts:

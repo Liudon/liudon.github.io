@@ -367,6 +367,38 @@ For Gecko, the tested path remains launching Chrome with the specific flag and u
 
 The reproduction, recordings, page data, and trace were submitted as [Chromium #584503585](https://issues.chromium.org/issues/584503585) and added to the related Apple Feedback **FB25368989**.
 
+## Update (2026-12-11): Bisected to a Single Commit
+
+After publishing this write-up and filing [Chromium #584503585](https://issues.chromium.org/issues/584503585), I brought the findings to the `media-dev` mailing list ([thread](https://groups.google.com/a/chromium.org/g/media-dev/c/T--901TiwKs)). Dale Curtis suggested running `bisect-builds.py` to narrow down when the behavior changed, and Issue `#584503585` was routed from `Internals > GPU > Video` to `Internals > Media > ScreenCapture`.
+
+Keeping the same Apple M1 Pro (macOS 26.6.2), Gecko setup, test page, and H.264 frame-coded asset, I ran a Chrome for Testing (`-cft`) bisect:
+
+```bash
+python3 ~/bisect-builds.py \
+  -a mac-arm \
+  -cft \
+  -g M145 \
+  -b 157.0.8103.78 \
+  --verify-range \
+  -- \
+  --no-first-run \
+  --no-default-browser-check \
+  'http://127.0.0.1:8877/safari-canvas-preflight-v1.html?mode=control'
+```
+
+One notable detail from the CfT builds: while regular Google Chrome (`157.0.8103.78` and `147.0.7727.103`) clears the video area to **solid black** after ~500 ms, Chrome for Testing builds (e.g., `r1717349`) **freeze on the last frame** off-Space instead. From an external ScreenCaptureKit capture perspective, both share the same root symptom: video frame submission stops when switching macOS Spaces.
+
+Treating continuous off-Space updates as `good` and stopped updates (freeze or black frame) as `bad`, `bisect-builds.py` converged on a **single commit**:
+
+- **Last known good**: `1582741` (`147.0.7681.0`)
+- **First known bad**: `1582742` (`147.0.7681.0`)
+- **Culprit commit**: [`604b4bc199ccc6e167785effb3988f77fab9fcdf`](https://chromium.googlesource.com/chromium/src/+/604b4bc199ccc6e167785effb3988f77fab9fcdf) (`"Always initialize occlusion detection"`, `Bug: 466796617`)
+- **Changelog**: [87ea06c6..604b4bc1](https://chromium.googlesource.com/chromium/src/+log/87ea06c6c3ec320e78fb79ef06f8855bf95bb7bf..604b4bc199ccc6e167785effb3988f77fab9fcdf)
+
+This aligns directly with the source analysis above. Prior to `r1582742`, when manual occlusion detection was disabled, `WebContentsViewCocoa` disabled *all* occlusion detection—including OS-provided occlusion detection—so switching Spaces did not mark `WebContents` as `OCCLUDED` and external ScreenCaptureKit window captures continued receiving updated video frames. Starting at `r1582742`, OS occlusion detection is always initialized, which activates the `UpdateWebContentsVisibility` → `OnPageHidden` → `VideoFrameSubmitter` path documented earlier.
+
+The single-commit bisect result has been posted back to `media-dev` and [Chromium #584503585](https://issues.chromium.org/issues/584503585) for the `ScreenCapture` and macOS occlusion owners to review.
+
 ## What finally broke the deadlock
 
 Looking back, the most time-consuming part was not just black video. It was the contradiction between working earlier and failing later. That repeatedly pulled attention back to the capture side, making a browser launch-condition difference look like a regression in Pulse or recording code.

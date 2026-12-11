@@ -368,6 +368,38 @@ Chromium 自己的内部采集，也会在可见性层进行协作。[WebContent
 
 相关复现、录像、页面数据和 trace 已提交到 [Chromium #584503585](https://issues.chromium.org/issues/584503585)，并补充关联 Apple Feedback **FB25368989**。
 
+## 更新（2026-12-11）：通过 `bisect-builds.py` 定位到单个引入提交
+
+文章发布并提交 [Chromium #584503585](https://issues.chromium.org/issues/584503585) 后，我将排查结论进一步发到了 Chromium 官方的 `media-dev` 讨论组（[讨论串](https://groups.google.com/a/chromium.org/g/media-dev/c/T--901TiwKs)）。Chromium Media 团队的 Dale Curtis 建议在相同条件下使用 `bisect-builds.py` 进行二分定位，原工单也随后从 `Internals > GPU > Video` 重新路由至 `Internals > Media > ScreenCapture`。
+
+在同一台 Apple M1 Pro（macOS 26.6.2）及原测试页、原 H.264 帧号素材下，使用 Chrome for Testing 构建执行二分：
+
+```bash
+python3 ~/bisect-builds.py \
+  -a mac-arm \
+  -cft \
+  -g M145 \
+  -b 157.0.8103.78 \
+  --verify-range \
+  -- \
+  --no-first-run \
+  --no-default-browser-check \
+  'http://127.0.0.1:8877/safari-canvas-preflight-v1.html?mode=control'
+```
+
+测试中有一个细节值得记录：在 Chrome for Testing 构建（例如 `r1717349`）中，切离 Space 后的现象是**视频冻结在最后一帧**，而不是正式版 Google Chrome 中的 **约 500 毫秒后清空为纯黑**；但对外部 ScreenCaptureKit 录制而言，两者本质一致——都是离屏后视频帧不再更新。
+
+按“离屏继续更新 = `good`，离屏停止更新（冻结或黑屏） = `bad`”完成二分后，脚本精准收敛到**单个提交**：
+
+- **最后一个正常版本（good）**：`1582741`（`147.0.7681.0`）
+- **第一个异常版本（bad）**：`1582742`（`147.0.7681.0`）
+- **引入提交**：[`604b4bc199ccc6e167785effb3988f77fab9fcdf`](https://chromium.googlesource.com/chromium/src/+/604b4bc199ccc6e167785effb3988f77fab9fcdf)（标题：`Always initialize occlusion detection`，关联 Bug `466796617`）
+- **Changelog**：[87ea06c6..604b4bc1](https://chromium.googlesource.com/chromium/src/+log/87ea06c6c3ec320e78fb79ef06f8855bf95bb7bf..604b4bc199ccc6e167785effb3988f77fab9fcdf)
+
+这次提交与前文的源码分析完全吻合：在 `r1582742` 之前，当手动遮挡检测被禁用时，`WebContentsViewCocoa` 会连带关闭包括 macOS 系统遮挡检测在内的**全部**遮挡检测，因此切离 Space 不会将 `WebContents` 标为 `OCCLUDED`，外部 ScreenCaptureKit 窗口录制得以持续拿到更新的视频帧；从 `r1582742` 起，`WebContentsViewCocoa` 始终初始化系统级遮挡检测，切离 Space 后随即触发了前文定位的 `UpdateWebContentsVisibility` → `OnPageHidden` → `VideoFrameSubmitter` 停止提交链路。
+
+目前的单提交二分结果已同步回复至 `media-dev` 与 [Chromium #584503585](https://issues.chromium.org/issues/584503585)，等待 `ScreenCapture` 及相关负责人评估外部 ScreenCaptureKit 窗口捕获与 macOS 遮挡检测之间的交互方案。
+
 ## 兜了一圈，终于找到原因
 
 回头看，最费时间的不只是黑屏本身，而是“之前正常、现在不正常”的矛盾。它把注意力反复拉回采集端，让一个浏览器启动条件的差异，看起来像是 Pulse 或录制实现的回归。
