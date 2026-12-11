@@ -45,4 +45,5 @@ show_pagination: false
 
 {{< cards >}}
 {{< card name="Sukka's Blog" url="https://blog.skk.moe" icon="https://cdn.skk.moe/avatar/96x96.png" description="童话只美在真实却从不续写" />}}
+{{< card name="老刘博客" url="https://www.iliu.org/" icon="https://www.iliu.org/img/brand-landscape-seal.png" description="一生只做两件事：看清世界，写下看清的世界" />}}
 {{< /cards >}}
